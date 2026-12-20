@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Linguelle — English Studio</title>
+  <style>
+    /* ============================================================
+       LINGUELLE — ENGLISH STUDIO DESIGN TOKENS
+       Palette: Deep Forest Green, Sage Green, Warm Gold & Butter Cream
+       100% self-contained, zero external CDNs or fonts.
+       ============================================================ */
+    :root {
+      --bg-paper: #fbf9f2;
+      --bg-dot: #dce3d5;
+      --surface: #fbf9f2;
+      --surface-white: #ffffff;
+      --surface-sage: #edf2e8;
+      --surface-sage-deep: #dce3d5;
+
+      --forest: #213825;
+      --forest-dark: #162619;
+      --sage: #8fa182;
+      --sage-dark: #5e7052;
+      --gold: #d99e4e;
+      --gold-soft: #faf0dd;
+      --gold-dark: #8a5d1c;
+      --coral: #c9644f;
+      --coral-soft: #fbeee9;
+
+      --ink: #213825;
+      --ink-soft: #536355;
+      --border: #cfd8c8;
+      --border-strong: #8fa182;
+
+      --radius: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 6px 22px rgba(33, 56, 37, 0.06);
+      --shadow-btn: 0 3px 0 rgba(33, 56, 37, 0.09);
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: Georgia, 'Times New Roman', serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px),
+        radial-gradient(#e9ede4 1px, transparent 1px);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button {
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    button:active { transform: translateY(2px) scale(0.98); }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 14px 80px;
+    }
+
+    /* ===== Utilities ===== */
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .between { justify-content: space-between; }
+    .muted { color: var(--ink-soft); font-size: 0.86rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 820px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .pill {
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      background: var(--surface-white);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-btn);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+    }
+    .pill:hover { background: var(--surface-sage); }
+    .pill.forest { background: var(--forest); color: #fbf9f2; border-color: var(--forest-dark); }
+    .pill.sage { background: var(--surface-sage); color: var(--forest); border-color: var(--sage); }
+    .pill.gold { background: var(--gold-soft); color: var(--gold-dark); border-color: var(--gold); }
+    .pill.gold-solid { background: var(--gold); color: #213825; border-color: #b87e30; font-weight: 800; }
+    .pill.coral { background: var(--coral-soft); color: var(--coral); border-color: var(--coral); }
+    .pill.active { background: var(--forest); color: #fbf9f2; border-color: var(--forest); }
+
+    .field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface-white);
+      font-size: 0.94rem;
+      outline: none;
+    }
+    .field:focus { border-color: var(--sage-dark); }
+
+    /* ===== Brand Header ===== */
+    .topbar {
+      background: var(--surface-white);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-logo {
+      width: 58px; height: 58px;
+      flex-shrink: 0;
+      display: grid; place-items: center;
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      line-height: 1.05;
+      color: var(--forest);
+      letter-spacing: 0.01em;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--forest);
+      display: flex; align-items: center; gap: 6px;
+      margin-top: 2px;
+    }
+    .brand-sub::before, .brand-sub::after {
+      content: '';
+      display: inline-block;
+      width: 16px; height: 1.5px;
+      background: var(--gold);
+    }
+    .brand-tag {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--sage-dark);
+      margin-top: 1px;
+    }
+
+    select.stu-select {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--sage);
+      background: var(--surface-sage);
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: var(--forest);
+      min-height: 40px;
+      outline: none;
+      max-width: 290px;
+    }
+
+    .level-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 720px) { .level-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .level-btn {
+      padding: 8px 6px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.83rem;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      box-shadow: var(--shadow-btn);
+      min-height: 50px;
+    }
+    .level-btn span { font-size: 0.7rem; font-weight: 600; color: var(--ink-soft); }
+    .level-btn.active { background: var(--surface-sage); border-color: var(--forest); color: var(--forest); }
+
+    /* ===== Meeting Banner & Timer ===== */
+    .meeting-banner {
+      background: var(--surface-white);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .meeting-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gold-soft);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-dark);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+    .timer-display {
+      font-size: 1.32rem;
+      font-weight: 900;
+      background: var(--surface-sage);
+      border: 2px solid var(--sage);
+      color: var(--forest);
+      padding: 4px 14px;
+      border-radius: 12px;
+      min-width: 92px;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+    .progress-track {
+      height: 9px;
+      background: var(--surface-sage-deep);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--forest), var(--sage), var(--gold));
+      transition: width 0.25s ease;
+    }
+
+    /* 7-Block Pacing Checklist */
+    .pacer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .pacer-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pacer-chip.done {
+      background: var(--surface-sage);
+      border-color: var(--forest);
+      text-decoration: line-through;
+      opacity: 0.8;
+    }
+
+    /* ===== 8 Tabs ===== */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 980px) { .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .tab-btn {
+      padding: 9px 6px;
+      border-radius: var(--radius-md);
+      background: var(--surface-white);
+      border: 2px solid var(--border);
+      font-weight: 700;
+      font-size: 0.78rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      box-shadow: var(--shadow-btn);
+      min-height: 58px;
+    }
+    .tab-btn .ico { font-size: 1.2rem; }
+    .tab-btn.active { background: var(--forest); color: #fbf9f2; border-color: var(--forest-dark); }
+
+    /* ===== Main Card & Subcards ===== */
+    .card {
+      background: var(--surface-white);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed var(--border);
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      color: var(--forest);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .sub {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .sub.sage { background: var(--surface-sage); border-color: var(--sage); }
+    .sub.gold { background: var(--gold-soft); border-color: var(--gold); }
+
+    /* Student Cards */
+    .stu-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      cursor: pointer;
+      display: flex; flex-direction: column; gap: 4px;
+      text-align: left;
+      box-shadow: var(--shadow-btn);
+    }
+    .stu-card.active {
+      background: var(--surface-sage);
+      border-color: var(--forest);
+      box-shadow: 0 0 0 2px var(--gold);
+    }
+
+    /* Grammar Formula Matrix */
+    .g-row {
+      display: grid;
+      grid-template-columns: 190px 28px 1fr;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface-white);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 7px;
+      font-weight: 700;
+    }
+    @media (max-width: 580px) { .g-row { grid-template-columns: 1fr; text-align: center; gap: 4px; } }
+    .g-chip { display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 0.87rem; font-weight: 700; }
+    .g-subj { background: var(--surface-sage); color: var(--forest); border: 1.5px solid var(--sage); }
+    .g-verb { background: var(--gold-soft); color: var(--gold-dark); border: 1.5px solid var(--gold); }
+    .g-ex   { background: #ffffff; color: var(--ink); border: 1.5px solid var(--border-strong); }
+
+    /* Story Banner */
+    .story-banner {
+      width: 100%;
+      min-height: 165px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid var(--sage);
+      background: linear-gradient(135deg, #edf2e8, #faf0dd);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px; text-align: center; margin-bottom: 12px;
+    }
+    .story-banner img { max-width: 100%; max-height: 290px; border-radius: 12px; object-fit: cover; }
+    .story-paper {
+      background: var(--surface-white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      font-size: 1.04rem;
+      line-height: 1.82;
+    }
+    .story-paper p { margin: 0 0 12px; }
+    .story-paper p:last-child { margin-bottom: 0; }
+    .vocab-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 11px; border-radius: 999px;
+      background: var(--surface-sage); border: 1.5px solid var(--sage);
+      font-size: 0.83rem; font-weight: 700; color: var(--forest);
+    }
+
+    /* Options & Feedback */
+    .opt-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 9px;
+      margin-top: 9px;
+    }
+    .opt-btn {
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      background: var(--surface-white);
+      border: 1.5px solid var(--border);
+      font-weight: 600;
+      font-size: 0.94rem;
+      text-align: left;
+      box-shadow: var(--shadow-btn);
+      min-height: 44px;
+    }
+    .opt-btn.correct { background: var(--surface-sage); border-color: var(--forest); color: var(--forest); font-weight: 800; }
+    .opt-btn.wrong { background: var(--coral-soft); border-color: var(--coral); color: var(--coral); }
+
+    .fb { margin-top: 8px; padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; }
+    .fb.ok { background: var(--surface-sage); color: var(--forest); border: 1.5px solid var(--forest); }
+    .fb.no { background: var(--coral-soft); color: var(--coral); border: 1.5px solid var(--coral); }
+
+    /* Wheel */
+    .wheel-layout { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 20px; align-items: center; }
+    @media (max-width: 780px) { .wheel-layout { grid-template-columns: 1fr; } }
+    .wheel-wrap { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1/1; margin: 0 auto; }
+    .wheel-ptr { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-size: 30px; z-index: 3; }
+    #wheelCanvas { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #fff; box-shadow: var(--shadow); }
+    .prompt-bubble {
+      background: var(--gold-soft); border: 2px dashed var(--gold);
+      border-radius: var(--radius); padding: 18px; text-align: center;
+      font-family: var(--font-serif); font-size: 1.18rem; font-weight: 700; min-height: 120px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+
+    /* Writing Notebook */
+    .notebook {
+      width: 100%; min-height: 210px; padding: 12px 14px; font-size: 1.02rem; line-height: 30px;
+      border-radius: var(--radius-md); border: 2px solid var(--sage); background-color: #fff;
+      background-image: repeating-linear-gradient(to bottom, transparent, transparent 29px, #dce3d5 29px, #dce3d5 30px);
+      resize: vertical; outline: none;
+    }
+    .tile {
+      padding: 12px 18px; border-radius: 14px; background: var(--surface-sage);
+      border: 2px solid var(--forest); font-weight: 900; font-size: 1.2rem; min-width: 52px;
+    }
+
+    /* Break Games */
+    .memory-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 680px) { .memory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .mem-card {
+      min-height: 136px; border-radius: var(--radius); border: 2.5px solid var(--sage);
+      background: linear-gradient(135deg, var(--surface-sage), var(--gold-soft));
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px;
+    }
+    .mem-card .big-emo { font-size: 3.4rem; line-height: 1.05; }
+    .mem-card .big-txt { font-size: 1.05rem; font-weight: 800; }
+    .mem-card.flipped { background: #fff; border-color: var(--gold); }
+    .mem-card.matched { background: var(--forest); color: #fbf9f2; border-color: var(--forest-dark); }
+
+    .board-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 540px) { .board-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .b-cell {
+      min-height: 80px; border-radius: 14px; border: 1.5px solid var(--border);
+      background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 6px; text-align: center; font-weight: 800; font-size: 0.78rem;
+    }
+    .b-cell.start { background: var(--surface-sage); border-color: var(--forest); }
+    .b-cell.finish { background: var(--gold-soft); border-color: var(--gold); border-width: 2.5px; }
+    .b-cell.boost { background: #e6efe0; border-color: var(--sage-dark); }
+    .b-cell.challenge { background: var(--coral-soft); border-color: var(--coral); }
+    .tokens { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; font-size: 1.25rem; }
+
+    /* Table */
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    table.tbl th, table.tbl td { padding: 8px; border-bottom: 1.5px solid var(--border); text-align: left; }
+    table.tbl th { background: var(--surface-sage); font-weight: 800; color: var(--forest); }
+
+    /* Modals & Toast */
+    .modal-bg {
+      display: none; position: fixed; inset: 0;
+      background: rgba(33, 56, 37, 0.5); z-index: 60;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 2px solid var(--gold);
+      border-radius: var(--radius); box-shadow: 0 20px 50px rgba(33, 56, 37, 0.25);
+      width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 20px;
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--forest); color: #fbf9f2; padding: 10px 18px; border-radius: 999px;
+      font-weight: 700; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ============================================================
+       DEDICATED A4 PRINT WORKSHEET STYLES (@media print)
+       ============================================================ */
+    #print-header { display: none; }
+
+    @media print {
+      @page { size: A4; margin: 14mm; }
+
+      body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #111111 !important;
+        font-size: 11pt;
+      }
+
+      .container { max-width: 100%; padding: 0; margin: 0; }
+
+      .topbar, .meeting-banner, .tabs, .no-print, .toast, .modal-bg,
+      .wheel-wrap, #gameBody, .pill, .opt-btn::before {
+        display: none !important;
+      }
+
+      #print-header {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 2px solid #213825;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+        gap: 12px;
+      }
+      .print-meta { text-align: right; font-size: 9.5pt; line-height: 1.45; }
+
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; background: #ffffff !important; }
+      .section-head { border-bottom: 1.5px solid #8fa182; margin-bottom: 10px; padding-bottom: 6px; }
+      .sub { background: #ffffff !important; border: 1px solid #cfd8c8 !important; padding: 10px 12px !important; margin-bottom: 9px !important; }
+      .opt-list { display: block !important; margin-top: 6px; }
+      .opt-btn {
+        display: inline-block !important; border: 1px solid #999 !important; box-shadow: none !important;
+        padding: 3px 9px !important; margin: 2px 6px 2px 0 !important; background: #fff !important;
+        color: #111 !important; font-size: 9.5pt !important; min-height: auto !important;
+      }
+      .story-banner { min-height: 0 !important; padding: 10px !important; border: 1px solid #cfd8c8 !important; }
+      .story-banner img { max-height: 180px !important; }
+      .notebook { border: 1px solid #8fa182 !important; min-height: 220px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ===== DEDICATED A4 PRINT-ONLY HEADER ===== -->
+    <div id="print-header">
+      <div class="brand">
+        <div class="brand-logo" style="width:48px;height:48px;">
+          <svg viewBox="0 0 80 86" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 64 L16 32 A24 24 0 0 1 64 32 L64 64" fill="none" stroke="#213825" stroke-width="2.4" stroke-linecap="round"/>
+            <text x="24" y="55" font-family="Georgia,serif" font-size="40" font-weight="bold" fill="#213825">L</text>
+            <path d="M44 50 C48 42, 54 34, 58 29 C53 28, 45 34, 44 50 Z" fill="#8FA182"/>
+            <path d="M45 48 C45 41, 41 36, 39 33 C43 32, 47 36, 45 48 Z" fill="#8FA182"/>
+            <path d="M62 12 L64 17.5 L69.5 19.5 L64 21.5 L62 27 L60 21.5 L54.5 19.5 L60 17.5 Z" fill="#D99E4E"/>
+            <path d="M12 72 Q26 66 40 75 Q54 66 68 72" fill="none" stroke="#213825" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M15 67 Q28 62 40 70 Q52 62 65 67" fill="none" stroke="#D99E4E" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 style="font-size:1.5rem;">Linguelle</h1>
+          <div class="brand-sub">English Studio</div>
+          <div class="brand-tag">Learn with grace.</div>
+        </div>
+      </div>
+      <div class="print-meta" id="printMeta"></div>
+    </div>
+
+    <!-- ===== INTERACTIVE BRAND HEADER ===== -->
+    <header class="topbar">
+      <div class="row between">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 80 86" width="58" height="58" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16 64 L16 32 A24 24 0 0 1 64 32 L64 64" fill="#fbf9f2" stroke="#213825" stroke-width="2.4" stroke-linecap="round"/>
+              <text x="23" y="55" font-family="Georgia,serif" font-size="40" font-weight="bold" fill="#213825">L</text>
+              <path d="M44 50 C48 41, 55 33, 59 28 C53 27, 45 34, 44 50 Z" fill="#8FA182"/>
+              <path d="M44 48 C44 41, 40 35, 38 32 C42 32, 46 36, 44 48 Z" fill="#8FA182"/>
+              <path d="M62 10 L64.2 16 L70 18.2 L64.2 20.4 L62 26.4 L59.8 20.4 L54 18.2 L59.8 16 Z" fill="#D99E4E"/>
+              <path d="M11 72 Q26 65 40 75 Q54 65 69 72" fill="none" stroke="#213825" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M14 67 Q28 61 40 70 Q52 61 66 67" fill="none" stroke="#D99E4E" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>Linguelle</h1>
+            <div class="brand-sub">English Studio</div>
+            <div class="brand-tag">Learn with grace.</div>
+          </div>
+        </div>
+        <div class="row">
+          <select id="stuSelect" class="stu-select" aria-label="Switch Student"></select>
+          <button class="pill sage" onclick="openModal('addStudentModal')">+ Add Student</button>
+          <button class="pill gold" onclick="printCurrentTab()">🖨️ Print This Page</button>
+          <button class="pill" id="btnSound">🔊 Sound: On</button>
+        </div>
+      </div>
+
+      <!-- Level Picker -->
+      <div class="level-bar" id="levelBar">
+        <button class="level-btn" data-level="PRE">🧸 Pre-Literate<span>TK B / Kinder</span></button>
+        <button class="level-btn" data-level="A1">🌱 A1<span>Starter</span></button>
+        <button class="level-btn" data-level="A2">🌿 A2<span>Elementary</span></button>
+        <button class="level-btn" data-level="B1">🚀 B1<span>Intermediate</span></button>
+        <button class="level-btn" data-level="B2">🎓 B2<span>Upper-Interm.</span></button>
+      </div>
+    </header>
+
+    <!-- ===== MEETING SWITCHER, TIMER & 7-BLOCK PACER ===== -->
+    <section class="meeting-banner">
+      <div class="row between">
+        <div class="row">
+          <span class="meeting-pill" id="meetingPill">A1 • Meeting 1 of 100</span>
+          <strong id="meetingThemeLabel" style="font-size:1.02rem;font-family:var(--font-serif);"></strong>
+        </div>
+        <div class="row">
+          <button class="pill" onclick="changeMeeting(-1)">◀ Prev</button>
+          <select id="jumpMeetingSelect" class="field" style="width:auto;padding:6px 10px;min-height:38px;font-weight:700;"></select>
+          <button class="pill forest" onclick="completeAndNextMeeting()">Complete &amp; Next ▶</button>
+        </div>
+      </div>
+      <div class="row between">
+        <div class="row">
+          <span class="muted"><strong>⏱️ Session Timer:</strong></span>
+          <button class="pill" id="btn60" onclick="setTimerLen(60)">60 Min</button>
+          <button class="pill" id="btn90" onclick="setTimerLen(90)">90 Min</button>
+        </div>
+        <div class="row">
+          <div class="timer-display" id="timerDisplay">90:00</div>
+          <button class="pill forest" id="btnStartTimer" onclick="toggleTimer()">▶ Start</button>
+          <button class="pill coral" onclick="resetTimer()">↺ Reset</button>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="timerBar" style="width:100%;"></div></div>
+      <div class="pacer-row" id="pacerRow"></div>
+    </section>
+
+    <!-- ===== 8 TABS ===== -->
+    <nav class="tabs" id="tabBar">
+      <button class="tab-btn active" data-tab="progress"><span class="ico">📊</span>Progress</button>
+      <button class="tab-btn" data-tab="listening"><span class="ico">🎧</span>Listening (15)</button>
+      <button class="tab-btn" data-tab="reading"><span class="ico">📖</span>Reading (10)</button>
+      <button class="tab-btn" data-tab="grammar"><span class="ico">🧩</span>Grammar (10)</button>
+      <button class="tab-btn" data-tab="speaking"><span class="ico">🎡</span>Speaking</button>
+      <button class="tab-btn" data-tab="writing"><span class="ico">✍️</span>Writing</button>
+      <button class="tab-btn" data-tab="games"><span class="ico">🎮</span>Break Games</button>
+      <button class="tab-btn" data-tab="studio"><span class="ico">🛠️</span>Teacher Studio</button>
+    </nav>
+
+    <!-- ===== MAIN VIEW ===== -->
+    <main class="card" id="mainView"></main>
+  </div>
+
+  <!-- ===== ADD STUDENT MODAL ===== -->
+  <div class="modal-bg" id="addStudentModal">
+    <div class="modal">
+      <div class="row between" style="margin-bottom:12px;">
+        <h3 style="margin:0;font-family:var(--font-serif);">+ Add New Student</h3>
+        <button class="pill" onclick="closeModal('addStudentModal')">✖</button>
+      </div>
+      <div style="display:grid;gap:10px;">
+        <input type="text" id="newStuName" class="field" placeholder="Student Name (e.g., Rafi)" />
+        <select id="newStuLevel" class="field">
+          <option value="PRE">Pre-Literate (TK B)</option>
+          <option value="A1">A1 (Starter)</option>
+          <option value="A2">A2 (Elementary)</option>
+          <option value="B1">B1 (Intermediate)</option>
+          <option value="B2">B2 (Upper-Intermediate)</option>
+        </select>
+        <input type="text" id="newStuNote" class="field" placeholder="Teacher note (optional)" />
+        <button class="pill forest" style="justify-content:center;padding:12px;" onclick="addStudent()">Save Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TIME'S UP MODAL ===== -->
+  <div class="modal-bg" id="timesUpModal">
+    <div class="modal" style="text-align:center;">
+      <div style="font-size:2.8rem;margin-bottom:4px;">⏰</div>
+      <h2 style="margin:0 0 6px;font-family:var(--font-serif);">Time's Up!</h2>
+      <p class="muted" id="timesUpSummary" style="margin:0 0 16px;font-size:0.95rem;"></p>
+      <div style="display:grid;gap:10px;">
+        <button class="pill gold-solid" style="justify-content:center;padding:12px;" onclick="extendTimer5Min()">+5 More Minutes</button>
+        <button class="pill forest" style="justify-content:center;padding:12px;" onclick="closeModal('timesUpModal');completeAndNextMeeting();">Complete &amp; Save Meeting</button>
+        <button class="pill" style="justify-content:center;padding:10px;" onclick="closeModal('timesUpModal')">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BOARD GAME CHALLENGE MODAL ===== -->
+  <div class="modal-bg" id="boardModal">
+    <div class="modal" style="text-align:center;">
+      <h2 style="margin:0 0 8px;font-family:var(--font-serif);">🎲 Mini Challenge Card</h2>
+      <div class="sub gold" id="boardChallengeText" style="font-size:1.1rem;font-weight:700;"></div>
+      <div class="row" style="justify-content:center;margin-top:12px;">
+        <button class="pill sage" onclick="speak(document.getElementById('boardChallengeText').textContent)">🔊 Read Aloud</button>
+        <button class="pill forest" onclick="closeModal('boardModal');addStars(1);toast('Done! +1 Star!');">✅ Done! (+1 Star)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script>
+    /* ============================================================
+       1. GRAMMAR GUIDES & DISTINCT LEVEL-SPECIFIC 100-MEETING POOLS
+       Every level (PRE, A1, A2, B1, B2) has its OWN UNIQUE themes,
+       emojis, vocabulary, grammar focus, and speaking wheel prompts!
+       ============================================================ */
+    const GRAMMAR_GUIDES = [
+      {
+        id: 'to_be', name: 'Verb "To Be" (Present)',
+        rows: [
+          { subj: 'I',               verb: 'am',  ex: 'I am happy today.' },
+          { subj: 'He / She / It',   verb: 'is',  ex: 'She is my best friend.' },
+          { subj: 'You / We / They', verb: 'are', ex: 'They are ready for class.' }
+        ],
+        explain: 'Use "to be" to describe who someone is, how they feel, or where they are.',
+        pos: 'She is a kind student.', neg: 'She is not (isn’t) tired.', q: 'Is she ready?',
+        tip: 'I always pairs with AM. One person/thing (he, she, it) always pairs with IS.'
+      },
+      {
+        id: 'present_simple', name: 'Present Simple (Routines)',
+        rows: [
+          { subj: 'I / You / We / They', verb: 'Base Verb',   ex: 'I wake up at 6:30 AM.' },
+          { subj: 'He / She / It',       verb: 'Verb + s/es', ex: 'He drinks warm milk.' },
+          { subj: 'Negative / Question', verb: 'do / does + Base Verb', ex: 'Does she read every night?' }
+        ],
+        explain: 'Use Present Simple for daily habits, routines, and facts that are always true.',
+        pos: 'My sister plays piano.', neg: 'My sister does not play chess.', q: 'Does your sister play piano?',
+        tip: 'Only add "-s" for HE, SHE, or IT in positive sentences!'
+      },
+      {
+        id: 'past_simple', name: 'Past Simple Tense',
+        rows: [
+          { subj: 'I / You / He / She / We / They', verb: 'Verb-ed / Irregular', ex: 'We visited the park yesterday.' },
+          { subj: 'Negative',                        verb: 'did not + Base Verb', ex: 'He did not go to school.' },
+          { subj: 'Question',                        verb: 'Did + Subject + Base Verb', ex: 'Did you see the bear?' }
+        ],
+        explain: 'Use Past Simple for finished actions that happened yesterday, last week, or before now.',
+        pos: 'They walked home together.', neg: 'They did not walk in the rain.', q: 'Did they walk home?',
+        tip: 'After "did" or "didn’t", the main verb goes BACK to its base form!'
+      },
+      {
+        id: 'going_to', name: 'Future with "Going To"',
+        rows: [
+          { subj: 'I',               verb: 'am going to + V1',  ex: 'I am going to try noodles.' },
+          { subj: 'He / She / It',   verb: 'is going to + V1',  ex: 'She is going to buy fruit.' },
+          { subj: 'You / We / They', verb: 'are going to + V1', ex: 'We are going to visit the market.' }
+        ],
+        explain: 'Use "be going to + base verb" for future plans you have already decided.',
+        pos: 'We are going to bake a cake.', neg: 'We are not going to stay home.', q: 'Are you going to join us?',
+        tip: 'Remember BOTH parts: am/is/are AND "going to"!'
+      },
+      {
+        id: 'present_perfect', name: 'Present Perfect Tense',
+        rows: [
+          { subj: 'I / You / We / They', verb: 'have + V3 (Past Part.)', ex: 'I have tried sushi once.' },
+          { subj: 'He / She / It',       verb: 'has + V3 (Past Part.)',  ex: 'She has finished her book.' },
+          { subj: 'Time Words',          verb: 'ever / never / since / for', ex: 'We have studied here for 2 years.' }
+        ],
+        explain: 'Use Present Perfect for life experiences or past actions connected to right now.',
+        pos: 'He has visited Bali twice.', neg: 'He has never seen snow.', q: 'Have you ever ridden a horse?',
+        tip: 'Use "since" for a starting point (since 2024) and "for" for a duration (for 3 months).'
+      },
+      {
+        id: 'comparatives', name: 'Comparatives & Superlatives',
+        rows: [
+          { subj: 'Short Adjectives', verb: 'adj + -er than / the -est', ex: 'A whale is bigger than a dolphin.' },
+          { subj: 'Long Adjectives',  verb: 'more + adj / the most + adj', ex: 'Coral reefs are more colorful.' },
+          { subj: 'Irregular',        verb: 'good → better / bad → worse', ex: 'Today is better than yesterday.' }
+        ],
+        explain: 'Use comparatives to compare two things, and superlatives to pick #1 out of three or more.',
+        pos: 'The blue fish is faster than the turtle.', neg: 'The turtle is not faster than the shark.', q: 'Which sea animal is the biggest?',
+        tip: 'Never say "more bigger"—pick either "-er" OR "more", never both!'
+      }
+    ];
+
+    /* DISTINCT THEME SEEDS PER LEVEL — ZERO OVERLAP ACROSS LEVELS */
+    const LEVEL_SEEDS = {
+      PRE: [
+        ['Sunny Farm Pets',       '🐮🐥', 0, ['cow','duck','cat','dog','sun']],
+        ['Colors of the Rainbow', '🌈🎨', 0, ['red','blue','green','gold','pink']],
+        ['Yummy Fruit Basket',    '🍎🍌', 0, ['apple','pear','mango','grape','melon']],
+        ['Counting Tiny Stars',   '⭐🌙', 0, ['one','two','three','star','moon']],
+        ['Busy Little Trucks',    '🚚🚌', 0, ['bus','car','train','boat','bike']],
+        ['Happy Toy Box',         '🧸🎈', 0, ['ball','doll','kite','drum','book']],
+        ['Rainy Day Puddles',     '☔🐸', 0, ['rain','frog','hat','boot','jump']],
+        ['Sweet Bakery Smells',   '🧁🍪', 0, ['cake','pie','bun','milk','cup']],
+        ['Shapes All Around',     '🔵🔺', 0, ['round','flat','big','tall','box']],
+        ['Bedtime Cloud Ship',    '☁️🛏️', 0, ['bed','lamp','bear','hug','nap']]
+      ],
+      A1: [
+        ['The Friendly Giant Bear',  '🐻🌲', 2, ['giant','forest','berry','gentle','cave']],
+        ['My Cozy Daily Routine',    '☀️☕', 1, ['morning','routine','breakfast','usually','relax']],
+        ['School Backpack Secrets',  '🎒✏️', 0, ['pencil','eraser','ruler','folder','locker']],
+        ['Saturday Morning Market',  '🥕🧺', 3, ['carrot','basket','tomato','vendor','fresh']],
+        ['My Neighbor’s Puppy',      '🐶🏡', 1, ['puppy','collar','bark','garden','throw']],
+        ['Picnic in the Park',       '🧺🍉', 3, ['blanket','sandwich','grass','bench','juice']],
+        ['Baking Honey Cookies',     '🍪🍯', 2, ['butter','sugar','oven','spoon','sweet']],
+        ['A Day at the Zoo',         '🦒🐘', 2, ['giraffe','zebra','panda','ticket','map']],
+        ['Helping in the Kitchen',   '🍳🥗', 1, ['plate','bowl','wash','chop','soup']],
+        ['Riding My First Bike',     '🚲💨', 2, ['helmet','pedal','brake','street','proud']]
+      ],
+      A2: [
+        ['Midnight Train to Bandung', '🚆🌄', 2, ['station','platform','luggage','window','valley']],
+        ['Secret Rooftop Garden',     '🌻🏙️', 1, ['rooftop','sunlight','lantern','watering','harvest']],
+        ['Under the Coral Sea',       '🐢🌊', 5, ['coral','current','dolphin','turtle','lagoon']],
+        ['Trip to the Space Market',  '🚀🛒', 3, ['planet','market','rocket','souvenir','orbit']],
+        ['Rainforest Campout',        '⛺🦜', 2, ['compass','hammock','campfire','branch','trail']],
+        ['The Rainy Corner Bookshop', '📚☔', 1, ['novel','shelf','bookmark','sweater','cocoa']],
+        ['Neighborhood Art Fair',     '🎨🖌️', 3, ['canvas','gallery','brush','portrait','ribbon']],
+        ['Night Market Noodles',      '🏮🍜', 2, ['steam','noodle','ginger','stall','flavor']],
+        ['Coastal Lighthouse Walk',   '🗼🐚', 5, ['harbor','shell','breeze','cliff','beacon']],
+        ['Mystery of the Brass Key',  '🗝️🚪', 2, ['attic','locket','clue','staircase','secret']]
+      ],
+      B1: [
+        ['Have You Ever Tried...?','🍣✨', 4, ['experience','never','already','curious','tradition']],
+        ['The Clockmaker’s Apprentice','🕰️⚙️', 2, ['pendulum','gear','workshop','patient','craft']],
+        ['Solar Village Challenge', '☀️⚡', 3, ['battery','panel','engineer','sustain','community']],
+        ['Echoes in the Canyon',    '🏜️🧭', 2, ['echo','canyon','shelter','horizon','wander']],
+        ['Letters Across the Ocean','✉️🚢', 4, ['postcard','voyage','harbor','distant','memory']],
+        ['The Science Fair Invention','🔬💡', 3, ['circuit','prototype','measure','result','award']],
+        ['Autumn Lantern Festival', '🍁🏮', 2, ['procession','symbol','harmony','glow','reflect']],
+        ['Comparing Island Ecosystems','🏝️🦋', 5, ['habitat','species','diverse','climate','protect']],
+        ['Behind the Radio Studio', '🎙️📻', 1, ['broadcast','interview','script','audience','signal']],
+        ['A Week Without Screens',  '📵🌳', 4, ['unplug','focus','journal','creative','balance']]
+      ],
+      B2: [
+        ['Ethics of Smart Cities',     '🏙️🤖', 4, ['algorithm','privacy','urban','efficiency','consent']],
+        ['The Archivist’s Dilemma',    '📜🕯️', 2, ['manuscript','preserve','authentic','legacy','fragile']],
+        ['Vanishing Languages Project','🌍🗣️', 4, ['dialect','heritage','fluent','revitalize','identity']],
+        ['Deep-Sea Bioluminescence',   '🪼🌌', 5, ['trench','adapt','species','emit','phenomenon']],
+        ['Micro-Economics of Coffee',  '☕📈', 1, ['harvest','fairtrade','supply','margin','sustainable']],
+        ['Designing Zero-Waste Events','♻️🎪', 3, ['compost','logistics','impact','initiative','pledge']],
+        ['Psychology of Habit Loops',  '🧠⏳', 1, ['trigger','routine','reward','consistency','mindset']],
+        ['Restoring an Old Theater',   '🎭🏛️', 2, ['acoustics','renovate','curtain','premiere','patron']],
+        ['Debating Space Tourism',     '🛰️⚖️', 3, ['emission','frontier','regulate','access','vision']],
+        ['The Art of Slow Journalism', '📰🖋️', 4, ['investigate','nuance','verify','perspective','context']]
+      ]
+    };
+
+    function getMeetingData(level, meetingNum) {
+      const seeds = LEVEL_SEEDS[level] || LEVEL_SEEDS.A1;
+      const idx = (meetingNum - 1) % seeds.length;
+      const cycle = Math.floor((meetingNum - 1) / seeds.length) + 1;
+      const [baseTitle, emo, gIdx, vocab] = seeds[idx];
+      const title = cycle > 1 ? `${baseTitle} — Part ${cycle}` : baseTitle;
+      return { num: meetingNum, level, title, emo, gIdx, vocab };
+    }
+
+    const WHEEL_PROMPTS_BY_LEVEL = {
+      PRE: [
+        'Point to something red and say "Red!"','Count from 1 to 5 with your fingers!','Make the sound of a happy cat!',
+        'Clap your hands 3 times!','Say "Hello, teacher!" with a big smile.','Jump like a little frog!',
+        'Name your favorite fruit!','Show two fingers and say "Two!"','Pretend to fly like a tiny bird!',
+        'Say "Good job!" to yourself!','Touch your nose and say "Nose!"','Name 2 colors you see.',
+        'Wave hello like a friendly bear!','Say "Thank you!" loudly!','Count 4 pencils on the desk.',
+        'Act like a sleepy puppy!','Say "I am happy!"','Name 1 animal that swims.',
+        'Smile and say "Cheese!"','Stomp your feet 2 times!','Say the first letter of your name.',
+        'Point to the window and say "Window!"','Pretend to eat a sweet cookie!','Say "I like apples!"',
+        'Hop on one foot 3 times!','Say "Bye-bye!" and wave!','Name 1 toy you love.',
+        'Show a big circle with your arms!','Say "Blue sky!"','Give a high-five!'
+      ],
+      A1: [
+        'Say 3 sentences about today’s theme!','Use one vocabulary word in a funny sentence.','Ask your teacher a "Do you...?" question.',
+        'What is your favorite food and why?','Describe your morning in 3 short sentences.','Name 5 things in your backpack.',
+        'Spell today’s longest vocabulary word!','Would you rather have a cat or a dog?','Tell us 2 things you did yesterday.',
+        'Name 3 colors you are wearing.','Say 1 positive and 1 negative sentence.','What is your favorite animal?',
+        'Count backward from 15 to 1!','Act out one word from today’s list!','Describe your best friend in 3 words.',
+        'What did you eat for breakfast?','Say 3 things you like to do on Sunday.','Pretend to order a drink at a cafe!',
+        'Name 4 things you see in this room.','What is the weather like today?','Say a sentence using "because".',
+        'Tell a 2-sentence story about a puppy.','What time do you wake up?','Name 3 fruits and 1 vegetable.',
+        'Say a sentence using "always".','Who is your favorite cartoon character?','What do you want to learn next?',
+        'Say 2 things you are going to do tomorrow.','Give your classmate a nice compliment.','Share one thing that made you smile!'
+      ],
+      A2: [
+        'Retell today’s story in 3 own sentences.','Compare a train and a bicycle.','Describe your dream weekend getaway.',
+        'What would you pack for a camping trip?','Ask your teacher 2 follow-up questions.','Explain how to make your favorite snack.',
+        'Talk for 20 seconds about a rainy day.','Use 2 vocabulary words in one sentence.','Have you ever visited another city?',
+        'Describe a place you love to relax.','What makes a good friend?','Give 3 directions from home to school.',
+        'Predict what happens next in the story.','Compare mornings and evenings.','Tell us about a fun family memory.',
+        'If you had a garden, what would you grow?','Describe your favorite book or movie.','Roleplay buying a ticket at a station.',
+        'What hobby would you like to try?','Say 3 sentences in the Past Simple.','What is something you are proud of?',
+        'Describe a famous food from your town.','Would you prefer the sea or mountains?','Share 2 tips for learning English.',
+        'Talk about your favorite season.','Make a question using "Did you...?"','Describe an interesting animal.',
+        'What is your favorite school subject?','Tell a short story using "first, then, finally".','What is one goal for this month?'
+      ],
+      B1: [
+        'Summarize today’s passage in 30 seconds.','Give 2 pros and 1 con of today’s topic.','Share a personal experience related to the theme.',
+        'Use "Have you ever...?" to interview a partner.','Explain a new word without saying the word itself.','What lesson does today’s story teach us?',
+        'How would you solve the main problem in the story?','Compare life 20 years ago with life today.','Talk for 30 seconds without pausing.',
+        'Use "although" or "however" in a sentence.','What skill do you think everyone should learn?','Describe a tradition you enjoy.',
+        'If you could invent one gadget, what would it be?','Should students have less homework? Why?','Describe a challenge you overcame.',
+        'Roleplay a friendly radio interview!','How do you stay focused when studying?','What makes a community strong?',
+        'Predict how cities will change in 10 years.','Tell us about a book that changed your mind.','Explain why sleep is important.',
+        'Compare reading a book vs. watching a movie.','Give advice to a new English learner.','Use 3 vocabulary words in one mini-speech.',
+        'What is one habit you want to build?','Describe an ideal eco-friendly school.','Tell a story starting with "Suddenly..."',
+        'Would you travel back in time or to the future?','What inspires you to be creative?','Ask a thoughtful question about today’s lesson.'
+      ],
+      B2: [
+        'Deliver a 45-second mini-argument on today’s theme.','Analyze a hidden assumption in the reading passage.','Propose a realistic solution to the topic’s dilemma.',
+        'Contrast two different perspectives on this issue.','Synthesize the passage using 3 target vocabulary words.','What long-term impact could this trend have?',
+        'Play devil’s advocate against your own opinion!','Reframe the main idea in formal academic tone.','How might technology reshape this topic by 2040?',
+        'Evaluate the evidence presented in the story.','Formulate 2 open-ended debate questions.','Give a concise elevator pitch for a new initiative.',
+        'Discuss the ethical trade-offs involved here.','Compare local and global approaches to this issue.','What nuance is often overlooked in this debate?',
+        'Summarize a complex idea as if to a 10-year-old.','Describe a turning point in modern history.','Argue why preserving heritage matters.',
+        'Critique the advantages and risks of automation.','Reflect on how language shapes identity.','Design a 3-step campaign for sustainability.',
+        'Use a conditional sentence ("If I were...") to advise.','Identify cause-and-effect links in the text.','Share a counter-argument calmly and politely.',
+        'Discuss the role of curiosity in lifelong learning.','Compare short-term profit with long-term value.','How can individuals influence big systems?',
+        'Evaluate what makes journalism trustworthy.','Reflect on a habit that boosted your growth.','Conclude today’s discussion with one takeaway.'
+      ]
+    };
+
+    const PACER_BLOCKS = [
+      { id: 'warm',  label: 'Warm-up',  m60: 5,  m90: 10 },
+      { id: 'list',  label: 'Listening',m60: 10, m90: 15 },
+      { id: 'read',  label: 'Reading',  m60: 15, m90: 20 },
+      { id: 'gram',  label: 'Grammar',  m60: 10, m90: 15 },
+      { id: 'speak', label: 'Speaking', m60: 10, m90: 15 },
+      { id: 'write', label: 'Writing',  m60: 5,  m90: 10 },
+      { id: 'game',  label: 'Game',     m60: 5,  m90: 5  }
+    ];
+
+    /* ============================================================
+       2. STATE & PER-LEVEL STUDENT PROGRESS (linguelle_studio_v2)
+       ============================================================ */
+    const STORAGE_KEY = 'linguelle_studio_v2';
+    const LEVEL_META = {
+      PRE: { label: 'Pre-Literate', short: 'TK B' },
+      A1:  { label: 'A1 Starter',   short: 'A1'   },
+      A2:  { label: 'A2 Elementary',short: 'A2'   },
+      B1:  { label: 'B1 Interm.',   short: 'B1'   },
+      B2:  { label: 'B2 Upper',     short: 'B2'   }
+    };
+    const TAB_NAMES = {
+      progress:'Progress', listening:'Listening Worksheet', reading:'Reading Worksheet',
+      grammar:'Grammar Worksheet', speaking:'Speaking Prompts', writing:'Writing Worksheet',
+      games:'Break Games', studio:'Teacher Studio'
+    };
+
+    function emptyProgressByLevel() {
+      return {
+        PRE: { meeting: 1, stars: 0, log: [] },
+        A1:  { meeting: 1, stars: 0, log: [] },
+        A2:  { meeting: 1, stars: 0, log: [] },
+        B1:  { meeting: 1, stars: 0, log: [] },
+        B2:  { meeting: 1, stars: 0, log: [] }
+      };
+    }
+
+    function makeStudent(id, name, level, initMeeting = 1, initStars = 0, initLog = []) {
+      const p = emptyProgressByLevel();
+      p[level] = { meeting: initMeeting, stars: initStars, log: initLog };
+      return { id, name, currentLevel: level, progressByLevel: p, writingDrafts: {}, pacerDone: {} };
+    }
+
+    const defaultState = {
+      soundOn: true, speechRate: 1.0, selectedVoice: '', timerLen: 90,
+      activeTab: 'progress', activeStudentId: 'stu_bima',
+      students: [
+        makeStudent('stu_alya',  'Alya',  'PRE', 1, 5,  []),
+        makeStudent('stu_bima',  'Bima',  'A1',  1, 8,  [{ date: '2026-12-19', meeting: 1, theme: 'The Friendly Giant Bear', score: '28/35', notes: 'Loved the story!' }]),
+        makeStudent('stu_chika', 'Chika', 'A2',  2, 12, [{ date: '2026-12-18', meeting: 1, theme: 'Midnight Train to Bandung', score: '31/35', notes: 'Strong speaking.' }]),
+        makeStudent('stu_dion',  'Dion',  'B1',  1, 16, [])
+      ],
+      customStories: [], customListening: [], customGrammar: [], customWheel: [], usedWheel: {}
+    };
+
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+      } catch (e) { return JSON.parse(JSON.stringify(defaultState)); }
+    })();
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { toast('Storage full — export a JSON backup in Teacher Studio.'); }
+    }
+    function curStu() { return state.students.find(s => s.id === state.activeStudentId) || state.students[0]; }
+    function curProg(s = curStu(), lvl = s.currentLevel) {
+      if (!s.progressByLevel) s.progressByLevel = emptyProgressByLevel();
+      if (!s.progressByLevel[lvl]) s.progressByLevel[lvl] = { meeting: 1, stars: 0, log: [] };
+      return s.progressByLevel[lvl];
+    }
+    function curMeeting() {
+      const s = curStu(), p = curProg(s, s.currentLevel);
+      return getMeetingData(s.currentLevel, p.meeting || 1);
+    }
+
+    /* ============================================================
+       3. AUDIO CHIMES & NATURAL SPEECH SYNTHESIS
+       ============================================================ */
+    let audioCtx = null;
+    function chime(kind = 'ok') {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const play = (f, t, d) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(f, audioCtx.currentTime + t);
+          g.gain.setValueAtTime(0.09, audioCtx.currentTime + t);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + d);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + d);
+        };
+        if (kind === 'bell') { play(523.25, 0, 0.35); play(659.25, 0.22, 0.35); play(783.99, 0.44, 0.65); }
+        else if (kind === 'ok' || kind === true) { play(523, 0, 0.11); play(659, 0.08, 0.11); play(784, 0.16, 0.2); }
+        else { play(250, 0, 0.13); play(205, 0.1, 0.18); }
+      } catch (e) {}
+    }
+
+    let availableVoices = [];
+    const PREFERRED = ['Samantha','Karen','Moira','Tessa','Google US English','Google UK English Female'];
+    function refreshVoices() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        const all = window.speechSynthesis.getVoices() || [];
+        const en = all.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+        en.sort((a, b) => {
+          const sc = v => { const idx = PREFERRED.findIndex(p => v.name.includes(p)); return idx === -1 ? 99 : idx; };
+          return sc(a) - sc(b);
+        });
+        availableVoices = en.length ? en : all;
+        if (!state.selectedVoice && availableVoices.length) state.selectedVoice = availableVoices[0].name;
+      } catch (e) {}
+    }
+    if ('speechSynthesis' in window) { refreshVoices(); window.speechSynthesis.onvoiceschanged = refreshVoices; }
+    function speak(text) {
+      if (!('speechSynthesis' in window)) { toast('Speech not supported here.'); return; }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US'; u.rate = state.speechRate || 1.0;
+        const v = availableVoices.find(x => x.name === state.selectedVoice);
+        if (v) u.voice = v;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function pauseSpeech() { try { if ('speechSynthesis' in window) window.speechSynthesis.pause(); } catch (e) {} }
+    function stopSpeech()  { try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {} }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+    function addStars(n = 1) {
+      const p = curProg();
+      p.stars = Math.max(0, (p.stars || 0) + n);
+      saveState(); syncHeader();
+    }
+    function openModal(id)  { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    /* ============================================================
+       4. A4 PRINT CURRENT TAB HELPER
+       ============================================================ */
+    function printCurrentTab() {
+      const s = curStu(), m = curMeeting();
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('printMeta').innerHTML = `
+        <strong>Student:</strong> ${s.name} &nbsp;|&nbsp; <strong>Level:</strong> ${LEVEL_META[s.currentLevel].label}<br/>
+        <strong>Meeting ${m.num}:</strong> ${m.title}<br/>
+        <strong>Worksheet:</strong> ${TAB_NAMES[state.activeTab] || state.activeTab} &nbsp;|&nbsp; <strong>Date:</strong> ${today}
+      `;
+      window.print();
+    }
+
+    /* ============================================================
+       5. HEADER, TIMER, PACER & STUDENT MANAGEMENT
+       ============================================================ */
+    let timerSec = state.timerLen * 60, timerInt = null;
+    function syncHeader() {
+      const s = curStu(), lvl = s.currentLevel, p = curProg(s, lvl), m = curMeeting();
+      document.getElementById('stuSelect').innerHTML = state.students.map(st => {
+        const sp = curProg(st, st.currentLevel);
+        return `<option value="${st.id}" ${st.id===s.id?'selected':''}>${st.name} [${LEVEL_META[st.currentLevel].short}] • M${sp.meeting} • ⭐${sp.stars}</option>`;
+      }).join('');
+      document.getElementById('meetingPill').textContent = `${LEVEL_META[lvl].short} • Meeting ${m.num} of 100`;
+      document.getElementById('meetingThemeLabel').textContent = `${m.emo} ${m.title} — ${GRAMMAR_GUIDES[m.gIdx].name}`;
+      document.getElementById('jumpMeetingSelect').innerHTML = Array.from({length:100}, (_,i)=>i+1).map(n => {
+        const md = getMeetingData(lvl, n);
+        return `<option value="${n}" ${n===m.num?'selected':''}>M${n} — ${md.title}</option>`;
+      }).join('');
+      document.getElementById('btn60').classList.toggle('active', state.timerLen === 60);
+      document.getElementById('btn90').classList.toggle('active', state.timerLen === 90);
+      document.getElementById('btnSound').textContent = state.soundOn ? '🔊 Sound: On' : '🔇 Sound: Off';
+      document.querySelectorAll('.level-btn').forEach(b => b.classList.toggle('active', b.dataset.level === lvl));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.activeTab));
+
+      const pKey = `${s.id}_${lvl}_m${m.num}`;
+      const doneMap = (s.pacerDone && s.pacerDone[pKey]) || {};
+      document.getElementById('pacerRow').innerHTML = `<span class="muted"><strong>7-Block Pacer:</strong></span>` +
+        PACER_BLOCKS.map(b => {
+          const mins = state.timerLen === 60 ? b.m60 : b.m90;
+          return `<button class="pacer-chip ${doneMap[b.id]?'done':''}" onclick="togglePacer('${b.id}')">${doneMap[b.id]?'✅':'○'} ${b.label} (${mins}m)</button>`;
+        }).join('');
+      updateTimerUI();
+    }
+    function togglePacer(blockId) {
+      const s = curStu(), m = curMeeting(), pKey = `${s.id}_${s.currentLevel}_m${m.num}`;
+      if (!s.pacerDone) s.pacerDone = {};
+      if (!s.pacerDone[pKey]) s.pacerDone[pKey] = {};
+      s.pacerDone[pKey][blockId] = !s.pacerDone[pKey][blockId];
+      saveState(); syncHeader();
+    }
+    function updateTimerUI() {
+      const mm = String(Math.floor(timerSec/60)).padStart(2,'0'), ss = String(timerSec%60).padStart(2,'0');
+      document.getElementById('timerDisplay').textContent = `${mm}:${ss}`;
+      document.getElementById('timerBar').style.width = `${Math.max(0, Math.min(100, (timerSec/(state.timerLen*60))*100))}%`;
+    }
+    function setTimerLen(mins) {
+      state.timerLen = mins; clearInterval(timerInt); timerInt = null;
+      timerSec = mins * 60; document.getElementById('btnStartTimer').textContent = '▶ Start';
+      saveState(); syncHeader();
+    }
+    function toggleTimer() {
+      if (timerInt) { clearInterval(timerInt); timerInt = null; document.getElementById('btnStartTimer').textContent = '▶ Start'; return; }
+      document.getElementById('btnStartTimer').textContent = '⏸ Pause';
+      timerInt = setInterval(() => {
+        if (timerSec > 0) { timerSec--; updateTimerUI(); }
+        else {
+          clearInterval(timerInt); timerInt = null;
+          document.getElementById('btnStartTimer').textContent = '▶ Start';
+          chime('bell');
+          const s = curStu(), p = curProg(), m = curMeeting();
+          document.getElementById('timesUpSummary').textContent =
+            `${s.name} finished ${LEVEL_META[s.currentLevel].label} Meeting ${m.num}: "${m.title}" with ⭐ ${p.stars} stars!`;
+          openModal('timesUpModal');
+        }
+      }, 1000);
+    }
+    function resetTimer() { clearInterval(timerInt); timerInt = null; timerSec = state.timerLen * 60; document.getElementById('btnStartTimer').textContent = '▶ Start'; updateTimerUI(); }
+    function extendTimer5Min() { closeModal('timesUpModal'); timerSec += 300; updateTimerUI(); toggleTimer(); toast('+5 minutes added!'); }
+    function changeMeeting(delta) {
+      const p = curProg(); p.meeting = Math.max(1, Math.min(100, (p.meeting||1)+delta));
+      listenChunk = 0; raceWord = ''; saveState(); syncHeader(); renderMain();
+    }
+    function completeAndNextMeeting() {
+      const s = curStu(), p = curProg(), m = curMeeting(), today = new Date().toISOString().slice(0,10);
+      if (!p.log.some(x => x.meeting === m.num)) {
+        p.log.push({ date: today, meeting: m.num, theme: m.title, score: 'Completed', notes: 'Lovely effort!' });
+      }
+      p.stars += 2; if (p.meeting < 100) p.meeting += 1;
+      listenChunk = 0; raceWord = ''; saveState(); chime('ok'); syncHeader(); renderMain();
+      toast(`Saved ${LEVEL_META[s.currentLevel].short} M${m.num}! Ready for M${p.meeting}.`);
+    }
+    function addStudent() {
+      const name = document.getElementById('newStuName').value.trim();
+      const lvl = document.getElementById('newStuLevel').value;
+      const note = document.getElementById('newStuNote').value.trim();
+      if (!name) { toast('Please enter a student name.'); return; }
+      const id = 'stu_' + Date.now();
+      state.students.push(makeStudent(id, name, lvl, 1, 0, note ? [{ date: new Date().toISOString().slice(0,10), meeting: 1, theme: 'Welcome', score: '—', notes: note }] : []));
+      state.activeStudentId = id; saveState(); closeModal('addStudentModal');
+      document.getElementById('newStuName').value = ''; document.getElementById('newStuNote').value = '';
+      syncHeader(); renderMain(); toast(`Added ${name}!`);
+    }
+
+    /* ============================================================
+       6. LEVEL-SCALED QUESTION & STORY GENERATORS
+       ============================================================ */
+    function getListeningItems(m, lvl) {
+      const g = GRAMMAR_GUIDES[m.gIdx], v = m.vocab;
+      const base = [
+        { text: `Welcome to ${LEVEL_META[lvl].label}, Meeting ${m.num}. Today our theme is ${m.title}.`, q: 'What is today’s lesson theme?', opts: [m.title,'Math Fractions','Soccer Rules'], a: 0 },
+        { text: `In this lesson, our grammar focus is ${g.name}.`, q: 'Which grammar rule are we learning?', opts: [g.name,'Silent Letters','Punctuation Only'], a: 0 },
+        { text: `Listen to the positive example: ${g.pos}`, q: 'Which sentence did you hear?', opts: [g.pos, g.neg, 'Good night everyone.'], a: 0 },
+        { text: `Now listen to the negative sentence: ${g.neg}`, q: 'Is this sentence positive or negative?', opts: ['Negative','Positive'], a: 0 },
+        { text: `Question practice: ${g.q}`, q: 'What did the speaker ask?', opts: [g.q,'Where is my hat?','What time is lunch?'], a: 0 },
+        { text: `Vocabulary word one for ${m.title}: ${v[0]}.`, q: 'Which word did you hear?', opts: [v[0],'airplane','pencil'], a: 0 },
+        { text: `Vocabulary word two: ${v[1]}.`, q: 'Pick the word you heard:', opts: ['window', v[1], 'spoon'], a: 1 },
+        { text: `Repeat after me: ${v[2]}.`, q: 'Which vocabulary word was spoken?', opts: [v[2],'chair','shoe'], a: 0 },
+        { text: `Let us practice the word ${v[3]}.`, q: 'What word did the speaker say?', opts: ['carpet','lamp', v[3]], a: 2 },
+        { text: `Remember our fifth word: ${v[4]}.`, q: 'Select the matching word:', opts: [v[4],'blanket','bottle'], a: 0 },
+        { text: `I am excited to explore ${m.title} in Meeting ${m.num}.`, q: 'How does the speaker feel?', opts: ['Excited','Sleepy','Angry'], a: 0 },
+        { text: `Speaking slowly helps everyone understand clearly.`, q: 'What helps everyone understand?', opts: ['Speaking slowly','Shouting loudly','Closing the book'], a: 0 },
+        { text: `Can you use ${v[0]} in a sentence about ${m.title}?`, q: 'What does the speaker want you to do?', opts: [`Use ${v[0]} in a sentence`,'Draw a circle','Stand on one foot'], a: 0 },
+        { text: `After reading about ${m.title}, we will play a fun break game.`, q: 'What happens after the story?', opts: ['A fun break game','Going to sleep','A math test'], a: 0 },
+        { text: `Great job listening carefully! Learn with grace!`, q: 'What did the speaker say at the end?', opts: ['Great job listening!','Close the window.','Stop reading.'], a: 0 }
+      ];
+      return [...base, ...state.customListening.filter(c=>c.level===lvl).map(c=>({ text:c.prompt, q:c.prompt, opts:c.opts, a:c.a }))];
+    }
+
+    function getGrammarQuestions(m, lvl) {
+      const g = GRAMMAR_GUIDES[m.gIdx];
+      const base = [
+        { q: `Which sentence follows "${g.name}" correctly?`, opts: [g.pos,'She go yesterday.','I is happy.'], a: 0, exp: g.tip },
+        { q: 'I ___ ready to learn today.', opts: ['am','is','are'], a: 0, exp: '"I" ALWAYS pairs with "am".' },
+        { q: 'He ___ my favorite teacher.', opts: ['am','is','are'], a: 1, exp: '"He / She / It" pairs with "is".' },
+        { q: 'They ___ practicing together.', opts: ['am','is','are'], a: 2, exp: '"You / We / They" pairs with "are".' },
+        { q: 'Yesterday we ___ to the park.', opts: ['go','went','goes'], a: 1, exp: 'Past Simple of "go" is "went".' },
+        { q: 'Did you ___ the story?', opts: ['enjoy','enjoyed','enjoys'], a: 0, exp: 'After "Did", use the base verb.' },
+        { q: 'She ___ warm milk every morning.', opts: ['drink','drinks','drinking'], a: 1, exp: 'Add "-s" for he/she/it in Present Simple.' },
+        { q: 'We are going to ___ a picnic.', opts: ['have','had','having'], a: 0, exp: 'After "going to", use the base verb.' },
+        { q: 'He has never ___ snow before.', opts: ['see','saw','seen'], a: 2, exp: 'Present Perfect uses V3 (seen).' },
+        { q: 'A whale is ___ than a dolphin.', opts: ['big','bigger','more big'], a: 1, exp: 'Short adjectives add "-er".' }
+      ];
+      return [...base, ...state.customGrammar.filter(c=>c.level===lvl).map(c=>({ q:c.q, opts:c.opts, a:c.a, exp:c.exp }))];
+    }
+
+    function getReadingStory(m, lvl) {
+      const custom = state.customStories.find(cs => cs.level===lvl && Number(cs.meeting)===m.num);
+      if (custom && (custom.questions||[]).length) return custom;
+      const g = GRAMMAR_GUIDES[m.gIdx], v = m.vocab;
+      let text = '';
+      if (lvl === 'PRE') {
+        text = `Look! ${m.emo} This is "${m.title}".\n\nTap and say: ${v.join(', ')}.\n\nGreat job, little star!`;
+      } else if (lvl === 'A1') {
+        text = `Hello! Welcome to "${m.title}" ${m.emo}.\n\nToday we learn five easy words: ${v.join(', ')}. Say each word slowly with your teacher.\n\nGrammar practice: "${g.pos}" Ask a friend: "${g.q}"`;
+      } else if (lvl === 'A2') {
+        text = `In "${m.title}", we take a closer look at everyday stories and helpful words such as ${v.join(', ')}. Read aloud clearly and listen to your own voice.\n\nNotice how ${g.name} works in real life: "${g.pos}" When we disagree or say no, we can say: "${g.neg}"\n\nTry making your own short sentence using "${v[0]}" and "${v[1]}" before answering the questions below.`;
+      } else if (lvl === 'B1') {
+        text = `Have you ever wondered what makes "${m.title}" such an interesting topic? Throughout this meeting, we explore key vocabulary—${v.join(', ')}—to help you express clearer thoughts and richer stories.\n\nAs you read, pay close attention to how ${g.name} connects ideas naturally: "${g.pos}" Notice also how a question invites curiosity: "${g.q}"\n\nWhen you summarize a passage, focus on the main idea first, then add two supporting details from the text using your own words.`;
+      } else {
+        text = `Exploring "${m.title}" challenges us to look beyond surface details and evaluate multiple perspectives. Key terms for this seminar—${v.join(', ')}—provide the precision needed for thoughtful discussion and analytical writing.\n\nConsider how grammatical nuance, particularly ${g.name}, shapes tone and meaning: "${g.pos}" By contrasting that with "${g.neg}", we clarify intent and avoid ambiguity.\n\nAs you work through the comprehension questions below, identify both explicit facts and underlying implications, supporting your reasoning with concrete textual evidence.`;
+      }
+      return {
+        title: m.title, imageDataUrl: '', emoScene: m.emo, text,
+        questions: [
+          { q: `What is the title of ${LEVEL_META[lvl].short} Meeting ${m.num}’s story?`, opts: [m.title,'The Tiny Robot','Rainy Monday'], a: 0 },
+          { q: `Which grammar focus appears in this story?`, opts: [g.name,'Silent Consonants','Commas Only'], a: 0 },
+          { q: `Which word is from today’s vocabulary list?`, opts: [v[0],'airplane','calculator'], a: 0 },
+          { q: `True or False: Reading aloud helps build confidence.`, opts: ['True','False'], a: 0 },
+          { q: `Which example matches today’s lesson?`, opts: [g.pos,'He are sleeping.','We goes home.'], a: 0 },
+          { q: `True or False: Each level has its own distinct story theme.`, opts: ['True','False'], a: 0 },
+          { q: `Pick another vocabulary word from the passage:`, opts: ['hammer', v[1], 'spoon'], a: 1 },
+          { q: `What level & meeting is this lesson?`, opts: [`${LEVEL_META[lvl].short} M${m.num}`,'B2 M99','PRE M0'], a: 0 },
+          { q: `Which question is practiced in the story?`, opts: [g.q,'Where is the moon?','Who baked bread?'], a: 0 },
+          { q: `Pick the third vocabulary word from today’s list:`, opts: ['notebook','mirror', v[2]], a: 2 }
+        ]
+      };
+    }
+
+    /* ============================================================
+       7. TAB RENDERERS
+       ============================================================ */
+    let listenChunk = 0, showTranscript = false;
+    let wheelAngle = 0, wheelSpinning = false, noRepeatWheel = true, lastWheelText = '';
+    let activeGame = 'memory', studioSection = 'story', draftStoryImg = '', draftStoryQs = [];
+    let memCards = [], memFlipped = [], memMoves = 0, memMatched = 0;
+    let boardPlayers = [{ name:'Bunny',emo:'🐰',pos:1 },{ name:'Bear',emo:'🐻',pos:1 },{ name:'Fox',emo:'🦊',pos:1 },{ name:'Frog',emo:'🐸',pos:1 }];
+    let boardTurn = 0, boardCount = 2, raceWord = '', spellTyped = '';
+
+    function renderMain() {
+      const main = document.getElementById('mainView'), s = curStu(), m = curMeeting(), lvl = s.currentLevel;
+      switch (state.activeTab) {
+        case 'progress':  renderProgress(main, s, m, lvl); break;
+        case 'listening': renderListening(main, s, m, lvl); break;
+        case 'reading':   renderReading(main, s, m, lvl); break;
+        case 'grammar':   renderGrammar(main, s, m, lvl); break;
+        case 'speaking':  renderSpeaking(main, m, lvl); break;
+        case 'writing':   renderWriting(main, s, m, lvl); break;
+        case 'games':     renderGames(main, m); break;
+        case 'studio':    renderStudio(main, m, lvl); break;
+      }
+    }
+
+    function renderProgress(main, s, m, lvl) {
+      const p = curProg(s, lvl), nextM = getMeetingData(lvl, Math.min(100, m.num + 1));
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>📊 Progress — ${s.name} (${LEVEL_META[lvl].label})</h2>
+          <button class="pill gold-solid" onclick="addStars(1);renderMain();toast('+1 Star for ${s.name}!')">+1 Star Quick Reward</button>
+        </div>
+        <div class="grid-4" style="margin-bottom:14px;">
+          ${state.students.map(st => {
+            const sp = curProg(st, st.currentLevel);
+            return `
+              <button class="stu-card ${st.id===s.id?'active':''}" onclick="state.activeStudentId='${st.id}';listenChunk=0;raceWord='';saveState();syncHeader();renderMain();">
+                <strong style="font-family:var(--font-serif);font-size:1.05rem;">${st.name}</strong>
+                <span class="muted">${LEVEL_META[st.currentLevel].label}</span>
+                <span style="font-weight:800;color:var(--forest);">M${sp.meeting}/100 • ⭐ ${sp.stars}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div class="grid-2">
+          <div class="sub sage"><strong>Current (${LEVEL_META[lvl].short}):</strong> Meeting ${m.num} — ${m.emo} ${m.title}<br/><span class="muted">Grammar: ${GRAMMAR_GUIDES[m.gIdx].name}</span></div>
+          <div class="sub gold"><strong>Next Up (${LEVEL_META[lvl].short}):</strong> Meeting ${nextM.num} — ${nextM.emo} ${nextM.title}<br/><span class="muted">Grammar: ${GRAMMAR_GUIDES[nextM.gIdx].name}</span></div>
+        </div>
+        <h3 style="margin:12px 0 8px;font-family:var(--font-serif);">Meeting History Log — ${s.name} (${LEVEL_META[lvl].label})</h3>
+        <div style="overflow-x:auto;">
+          <table class="tbl">
+            <thead><tr><th>Date</th><th>Meeting</th><th>Theme</th><th>Score</th><th>Notes</th></tr></thead>
+            <tbody>
+              ${p.log.length ? p.log.slice().reverse().map(x => `
+                <tr><td>${x.date}</td><td><strong>M${x.meeting}</strong></td><td>${x.theme}</td><td>${x.score||'—'}</td><td class="muted">${x.notes||'—'}</td></tr>
+              `).join('') : `<tr><td colspan="5" class="muted">No meetings logged yet for ${LEVEL_META[lvl].label}.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderListening(main, s, m, lvl) {
+      const items = getListeningItems(m, lvl), chunkSize = 3, totalChunks = Math.ceil(items.length/chunkSize);
+      if (listenChunk >= totalChunks) listenChunk = 0;
+      const slice = items.slice(listenChunk*chunkSize, listenChunk*chunkSize + chunkSize);
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>🎧 Listening — ${m.title} (${items.length} Qs)</h2>
+          <div class="row no-print">
+            <button class="pill gold" onclick="printCurrentTab()">🖨️ Print This Page</button>
+            ${[0.5,0.75,1.0].map(r=>`<button class="pill ${state.speechRate===r?'active':''}" onclick="state.speechRate=${r};saveState();renderMain()">${r}x</button>`).join('')}
+          </div>
+        </div>
+        <div class="sub sage no-print">
+          <div class="row between">
+            <div class="row" style="flex:1;min-width:220px;">
+              <strong>🗣️ Voice:</strong>
+              <select class="field" style="max-width:300px;" onchange="state.selectedVoice=this.value;saveState();">
+                ${availableVoices.length ? availableVoices.map(v=>`<option value="${v.name}" ${v.name===state.selectedVoice?'selected':''}>${v.name} (${v.lang})</option>`).join('') : `<option>Default System Voice</option>`}
+              </select>
+            </div>
+            <div class="row">
+              <button class="pill" onclick="showTranscript=!showTranscript;renderMain()">${showTranscript?'🙈 Hide':'👁️ Show'} Transcript</button>
+              <button class="pill coral" onclick="stopSpeech()">⏹ Stop</button>
+            </div>
+          </div>
+        </div>
+        <div class="row between no-print" style="margin-bottom:10px;">
+          <strong>Set ${listenChunk+1} of ${totalChunks} (3 questions per set)</strong>
+          <div class="row">
+            <button class="pill" onclick="listenChunk=Math.max(0,listenChunk-1);renderMain()">◀ Prev Set</button>
+            <button class="pill forest" onclick="listenChunk=Math.min(${totalChunks-1},listenChunk+1);renderMain()">Next Set ▶</button>
+          </div>
+        </div>
+        ${slice.map((it,i)=>`
+          <div class="sub">
+            <div class="row between" style="margin-bottom:6px;">
+              <strong>#${listenChunk*chunkSize+i+1}. ${it.q}</strong>
+              <div class="row no-print">
+                <button class="pill gold-solid" onclick="speak('${it.text.replace(/'/g,"\\'")}')">▶ Play</button>
+                <button class="pill sage" onclick="speak('${it.text.replace(/'/g,"\\'")}')">↺ Replay</button>
+                <button class="pill" onclick="pauseSpeech()">⏸ Pause</button>
+              </div>
+            </div>
+            ${showTranscript ? `<p class="muted" style="background:var(--surface-sage);padding:8px 10px;border-radius:10px;margin:6px 0;">"${it.text}"</p>` : ''}
+            <div class="opt-list">${it.opts.map((o,oi)=>`<button class="opt-btn" onclick="checkOpt(this,${oi},${it.a},'lfb_${i}')">${o}</button>`).join('')}</div>
+            <div id="lfb_${i}"></div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function checkOpt(btn, chosen, correct, fbId, tip = '') {
+      const ok = chosen === correct;
+      btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct','wrong'));
+      btn.classList.add(ok ? 'correct' : 'wrong');
+      chime(ok);
+      document.getElementById(fbId).innerHTML = ok
+        ? `<div class="fb ok">✨ Correct! ${tip} (+1 Star)</div>`
+        : `<div class="fb no">Not quite — try again! ${tip}</div>`;
+      if (ok) addStars(1);
+    }
+
+    function renderReading(main, s, m, lvl) {
+      const st = getReadingStory(m, lvl);
+      const paras = (st.text || '').split(/\n\s*\n/).filter(Boolean);
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>📖 Reading — ${st.title} (${LEVEL_META[lvl].short})</h2>
+          <div class="row no-print">
+            <button class="pill gold" onclick="printCurrentTab()">🖨️ Print This Page</button>
+            <button class="pill gold-solid" onclick="speak('${(st.text||'').replace(/'/g,"\\'")}')">🔊 Read Story</button>
+            <button class="pill sage" onclick="studioSection='story';state.activeTab='studio';saveState();syncHeader();renderMain();">+ Upload Story / Picture</button>
+          </div>
+        </div>
+        <div class="story-banner">
+          ${st.imageDataUrl
+            ? `<img src="${st.imageDataUrl}" alt="Story illustration" />`
+            : `<div style="font-size:4rem;line-height:1.1;">${st.emoScene || m.emo}</div><div class="muted" style="margin-top:6px;font-weight:700;">${st.title} • ${LEVEL_META[lvl].label}</div>`}
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <span class="muted"><strong>Vocabulary:</strong></span>
+          ${m.vocab.map(v => `<button class="vocab-chip" onclick="speak('${v}')">🔊 ${v}</button>`).join('')}
+        </div>
+        <div class="story-paper">${paras.map(p => `<p>${p}</p>`).join('')}</div>
+        <h3 style="margin:14px 0 8px;font-family:var(--font-serif);">Comprehension Questions (${(st.questions||[]).length})</h3>
+        ${(st.questions || []).map((q, qi) => `
+          <div class="sub">
+            <strong>Q${qi+1}.</strong> ${q.q}
+            <div class="opt-list">${q.opts.map((o,oi)=>`<button class="opt-btn" onclick="checkOpt(this,${oi},${q.a},'rfb_${qi}')">${o}</button>`).join('')}</div>
+            <div id="rfb_${qi}"></div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function renderGrammar(main, s, m, lvl) {
+      const g = GRAMMAR_GUIDES[m.gIdx], qs = getGrammarQuestions(m, lvl);
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>🧩 Grammar — ${g.name} (${qs.length} Qs)</h2>
+          <div class="row no-print">
+            <button class="pill gold" onclick="printCurrentTab()">🖨️ Print This Page</button>
+            <span class="meeting-pill">${LEVEL_META[lvl].short} • Meeting ${m.num}</span>
+          </div>
+        </div>
+        <div class="sub gold">
+          <p style="margin:0 0 8px;"><strong>Explanation:</strong> ${g.explain}</p>
+          ${g.rows.map(r => `
+            <div class="g-row">
+              <span class="g-chip g-subj">${r.subj}</span>
+              <span style="text-align:center;">+</span>
+              <div class="row" style="justify-content:space-between;">
+                <span class="g-chip g-verb">${r.verb}</span>
+                <span class="g-chip g-ex">${r.ex}</span>
+              </div>
+            </div>
+          `).join('')}
+          <div class="sub" style="margin:10px 0 0;">
+            <div><strong>(+) Positive:</strong> ${g.pos}</div>
+            <div><strong>(−) Negative:</strong> ${g.neg}</div>
+            <div><strong>(?) Question:</strong> ${g.q}</div>
+            <div style="margin-top:6px;color:var(--forest);"><strong>💡 Tip:</strong> ${g.tip}</div>
+          </div>
+        </div>
+        <div class="sub sage">
+          ${qs.map((q, qi) => `
+            <div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px dashed var(--border);">
+              <strong>Q${qi+1}.</strong> ${q.q}
+              <div class="opt-list">${q.opts.map((o,oi)=>`<button class="opt-btn" onclick="checkOpt(this,${oi},${q.a},'gfb_${qi}','${(q.exp||'').replace(/'/g,"\\'")}')">${o}</button>`).join('')}</div>
+              <div id="gfb_${qi}"></div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderSpeaking(main, m, lvl) {
+      const basePool = WHEEL_PROMPTS_BY_LEVEL[lvl] || WHEEL_PROMPTS_BY_LEVEL.A1;
+      const pool = [...basePool, ...state.customWheel.filter(c=>c.level===lvl).map(c=>c.text)];
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>🎡 Speaking Wheel — ${LEVEL_META[lvl].short} (${pool.length} Prompts)</h2>
+          <label class="pill no-print"><input type="checkbox" ${noRepeatWheel?'checked':''} onchange="noRepeatWheel=this.checked" /> No-Repeat</label>
+        </div>
+        <div class="wheel-layout">
+          <div>
+            <div class="wheel-wrap"><div class="wheel-ptr">🔻</div><canvas id="wheelCanvas" width="320" height="320"></canvas></div>
+            <div class="row no-print" style="justify-content:center;margin-top:12px;">
+              <button class="pill forest" style="padding:12px 24px;font-size:1.05rem;" onclick="spinWheel()">🎡 Spin!</button>
+            </div>
+          </div>
+          <div style="display:grid;gap:12px;">
+            <div class="prompt-bubble" id="wheelOut">${lastWheelText || `Spin for a ${LEVEL_META[lvl].label} prompt about "${m.title}"!`}</div>
+            <div class="row no-print">
+              <button class="pill sage" onclick="if(lastWheelText) speak(lastWheelText)">🔊 Read Aloud</button>
+              <button class="pill gold-solid" onclick="addStars(1);toast('+1 Star!');">⭐ Award Star (+1)</button>
+            </div>
+          </div>
+        </div>
+      `;
+      drawWheel();
+    }
+    function drawWheel() {
+      const c = document.getElementById('wheelCanvas'); if (!c) return;
+      const ctx = c.getContext('2d'), cx = c.width/2, cy = c.height/2, r = cx-4;
+      const cols = ['#edf2e8','#faf0dd','#dce3d5','#f5e6cc','#e6ece0','#f8ebd2','#d5decd','#f4e2c2'];
+      ctx.clearRect(0,0,c.width,c.height);
+      for (let i=0;i<8;i++) {
+        const s = wheelAngle + i*Math.PI/4, e = s + Math.PI/4;
+        ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,s,e);
+        ctx.fillStyle = cols[i]; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+        ctx.save(); ctx.translate(cx,cy); ctx.rotate(s+Math.PI/8);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#213825'; ctx.font = 'bold 14px Georgia,serif';
+        ctx.fillText(`Spin ${i+1}`, r-16, 5); ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(cx,cy,20,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+    }
+    function spinWheel() {
+      if (wheelSpinning) return; wheelSpinning = true;
+      const lvl = curStu().currentLevel;
+      const basePool = WHEEL_PROMPTS_BY_LEVEL[lvl] || WHEEL_PROMPTS_BY_LEVEL.A1;
+      const pool = [...basePool, ...state.customWheel.filter(c=>c.level===lvl).map(c=>c.text)];
+      if (!state.usedWheel[lvl]) state.usedWheel[lvl] = [];
+      let cand = noRepeatWheel ? pool.filter(p => !state.usedWheel[lvl].includes(p)) : pool;
+      if (!cand.length) { state.usedWheel[lvl] = []; cand = pool; }
+      const pick = cand[Math.floor(Math.random()*cand.length)];
+      state.usedWheel[lvl].push(pick); saveState();
+      const start = wheelAngle, extra = Math.PI*2*(4+Math.random()*2), t0 = performance.now();
+      (function frame(now) {
+        const t = Math.min(1, (now-t0)/1500), ease = 1-Math.pow(1-t,3);
+        wheelAngle = start + extra*ease; drawWheel();
+        if (t<1) requestAnimationFrame(frame);
+        else { wheelSpinning = false; lastWheelText = pick; document.getElementById('wheelOut').textContent = pick; chime('ok'); }
+      })(t0);
+    }
+
+    function renderWriting(main, s, m, lvl) {
+      if (lvl === 'PRE') {
+        const target = m.vocab[0].toUpperCase().slice(0,5), letters = target.split('').sort(()=>Math.random()-0.5);
+        main.innerHTML = `
+          <div class="section-head"><h2>✍️ Writing — Letter Tiles (${m.title})</h2><button class="pill gold no-print" onclick="printCurrentTab()">🖨️ Print This Page</button></div>
+          <div class="sub sage" style="text-align:center;">
+            <div style="font-size:4rem;">${m.emo}</div>
+            <button class="pill gold-solid no-print" onclick="speak('${target}')">🔊 Hear Word</button>
+            <div style="font-size:2rem;font-weight:900;letter-spacing:0.15em;margin:14px 0;" id="spBox">${spellTyped || '___'}</div>
+            <div class="row no-print" style="justify-content:center;">
+              ${letters.map(ch=>`<button class="tile" onclick="spellTyped+='${ch}';document.getElementById('spBox').textContent=spellTyped;if(spellTyped==='${target}'){chime('ok');addStars(1);toast('Spelled ${target}!');}">${ch}</button>`).join('')}
+              <button class="tile" style="background:var(--gold-soft);border-color:var(--gold);" onclick="spellTyped='';document.getElementById('spBox').textContent='___';">⌫</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      const key = `${s.id}_${lvl}_m${m.num}`, draft = s.writingDrafts[key] || '', g = GRAMMAR_GUIDES[m.gIdx];
+      main.innerHTML = `
+        <div class="section-head"><h2>✍️ Writing — ${m.title} (${LEVEL_META[lvl].short})</h2><button class="pill gold no-print" onclick="printCurrentTab()">🖨️ Print This Page</button></div>
+        <div class="sub sage">
+          <p style="margin:0 0 8px;"><strong>Prompt:</strong> Write a short paragraph about <em>${m.title}</em> using <strong>${g.name}</strong> and at least 3 vocabulary words:</p>
+          <div class="row" style="margin-bottom:10px;">${m.vocab.map(v=>`<span class="vocab-chip">${v}</span>`).join('')}</div>
+          <textarea class="notebook" id="wArea" placeholder="Start writing here..." oninput="saveDraft('${key}')">${draft}</textarea>
+          <div class="row between no-print" style="margin-top:10px;">
+            <span class="muted" id="wCount">Words: ${draft.trim()?draft.trim().split(/\s+/).length:0}</span>
+            <div class="row">
+              <button class="pill gold" onclick="const el=document.getElementById('wMod');el.style.display=el.style.display==='none'?'block':'none';">💡 Model Answer</button>
+              <button class="pill forest" onclick="addStars(2);toast('Saved! +2 Stars!');">⭐ Finish (+2)</button>
+            </div>
+          </div>
+          <div id="wMod" class="fb ok" style="display:none;"><strong>Model Example:</strong> ${g.pos} ${g.neg} Today I practiced ${m.vocab.slice(0,3).join(', ')}.</div>
+        </div>
+      `;
+    }
+    function saveDraft(key) {
+      const txt = document.getElementById('wArea').value;
+      curStu().writingDrafts[key] = txt; saveState();
+      document.getElementById('wCount').textContent = `Words: ${txt.trim()?txt.trim().split(/\s+/).length:0}`;
+    }
+
+    function renderGames(main, m) {
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>🎮 Break Games</h2>
+          <div class="row">
+            <button class="pill ${activeGame==='memory'?'active':''}" onclick="activeGame='memory';initMem();renderMain()">🃏 Memory Match</button>
+            <button class="pill ${activeGame==='board'?'active':''}" onclick="activeGame='board';renderMain()">🎲 Board Race (1–20)</button>
+            <button class="pill ${activeGame==='scramble'?'active':''}" onclick="activeGame='scramble';renderMain()">⚡ Word Scramble</button>
+          </div>
+        </div>
+        <div id="gameBody"></div>
+      `;
+      const gb = document.getElementById('gameBody');
+      if (activeGame === 'memory') renderMem(gb);
+      else if (activeGame === 'board') renderBoard(gb);
+      else renderScramble(gb, m);
+    }
+    function initMem() {
+      const pairs = [['🐻','Bear'],['☀️','Sun'],['🍜','Noodles'],['🐶','Puppy'],['🍎','Apple'],['🚀','Rocket']];
+      memCards = [];
+      pairs.forEach((p, id) => {
+        memCards.push({ id, txt:p[0], isEmo:true, flipped:false, matched:false });
+        memCards.push({ id, txt:p[1], isEmo:false, flipped:false, matched:false });
+      });
+      memCards.sort(()=>Math.random()-0.5); memFlipped = []; memMoves = 0; memMatched = 0;
+    }
+    function renderMem(gb) {
+      if (!memCards.length) initMem();
+      gb.innerHTML = `
+        <div class="row between" style="margin-bottom:10px;"><strong>Moves: ${memMoves} • Matched: ${memMatched}/6</strong><button class="pill gold-solid" onclick="initMem();renderMain()">↺ Shuffle</button></div>
+        <div class="memory-grid">${memCards.map((c,i)=>`<button class="mem-card ${c.flipped?'flipped':''} ${c.matched?'matched':''}" onclick="flipMem(${i})">${c.flipped||c.matched?(c.isEmo?`<span class="big-emo">${c.txt}</span>`:`<span class="big-txt">${c.txt}</span>`):`<span class="big-emo" style="font-size:2.3rem;">❓</span>`}</button>`).join('')}</div>
+      `;
+    }
+    function flipMem(i) {
+      if (memFlipped.length>=2 || memCards[i].flipped || memCards[i].matched) return;
+      memCards[i].flipped = true; memFlipped.push(i); renderMem(document.getElementById('gameBody'));
+      if (memFlipped.length===2) {
+        memMoves++; const [a,b] = memFlipped;
+        if (memCards[a].id===memCards[b].id) {
+          memCards[a].matched = memCards[b].matched = true; memMatched++; memFlipped = []; chime('ok');
+          if (memMatched===6) { addStars(2); toast('All matched! +2 Stars!'); }
+          renderMem(document.getElementById('gameBody'));
+        } else {
+          setTimeout(()=>{ memCards[a].flipped=memCards[b].flipped=false; memFlipped=[]; renderMem(document.getElementById('gameBody')); }, 650);
+        }
+      }
+    }
+    const SP = { 4:{cls:'boost',lbl:'⭐ +2'}, 7:{cls:'challenge',lbl:'❓ Q'}, 10:{cls:'gold',lbl:'🍦 +1⭐'}, 14:{cls:'challenge',lbl:'❓ Q'}, 18:{cls:'boost',lbl:'⭐ +2'} };
+    function renderBoard(gb) {
+      const p = boardPlayers[boardTurn % boardCount];
+      gb.innerHTML = `
+        <div class="row between" style="margin-bottom:10px;">
+          <div class="row">${[2,3,4].map(n=>`<button class="pill ${boardCount===n?'active':''}" onclick="boardCount=${n};boardTurn=0;renderMain()">${n} Players</button>`).join('')}</div>
+          <div class="row">
+            <strong>Turn: ${p.emo} ${p.name}</strong>
+            <button class="pill gold-solid" style="padding:10px 20px;font-size:1.05rem;" onclick="rollDice()">🎲 Roll Dice</button>
+            <button class="pill" onclick="boardPlayers.forEach(x=>x.pos=1);boardTurn=0;renderMain()">↺ Reset</button>
+          </div>
+        </div>
+        <div class="board-grid">
+          ${Array.from({length:20},(_,i)=>i+1).map(n=>{
+            const sp = SP[n], cls = n===1?'start':n===20?'finish':(sp?sp.cls:'');
+            const here = boardPlayers.slice(0,boardCount).filter(x=>x.pos===n);
+            return `<div class="b-cell ${cls}"><div>${n===1?'START':n===20?'20 🏆':n}</div>${sp?`<div style="font-size:0.7rem;">${sp.lbl}</div>`:''}<div class="tokens">${here.map(x=>x.emo).join('')}</div></div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+    function rollDice() {
+      const p = boardPlayers[boardTurn % boardCount], r = 1 + Math.floor(Math.random()*6);
+      const lvl = curStu().currentLevel, pool = WHEEL_PROMPTS_BY_LEVEL[lvl] || WHEEL_PROMPTS_BY_LEVEL.A1;
+      p.pos = Math.min(20, p.pos + r);
+      if (p.pos===4 || p.pos===18) { p.pos = Math.min(20, p.pos+2); toast(`${p.emo} rolled ${r} & boosted +2!`); }
+      else if (p.pos===10) { addStars(1); toast(`${p.emo} got 🍦 +1 Star!`); }
+      else if (p.pos===7 || p.pos===14) {
+        document.getElementById('boardChallengeText').textContent = pool[Math.floor(Math.random()*pool.length)];
+        openModal('boardModal');
+      } else if (p.pos===20) { chime('bell'); addStars(3); toast(`🏆 ${p.emo} ${p.name} WINS! +3 Stars!`); }
+      else toast(`${p.emo} ${p.name} rolled a ${r}!`);
+      boardTurn = (boardTurn+1) % boardCount; renderBoard(document.getElementById('gameBody'));
+    }
+    function renderScramble(gb, m) {
+      if (!raceWord) raceWord = m.vocab[Math.floor(Math.random()*m.vocab.length)].toUpperCase();
+      gb.innerHTML = `
+        <div class="sub gold" style="text-align:center;">
+          <div style="font-size:2.2rem;font-weight:900;letter-spacing:0.2em;margin:12px 0;">${raceWord.split('').sort(()=>Math.random()-0.5).join(' ')}</div>
+          <div class="row" style="justify-content:center;">
+            <input id="rIn" class="field" style="max-width:200px;text-align:center;font-weight:800;" placeholder="Type word..." />
+            <button class="pill forest" onclick="checkRace()">Check</button>
+            <button class="pill sage" onclick="raceWord='';renderMain()">New Word</button>
+          </div>
+          <div id="rFb"></div>
+        </div>
+      `;
+    }
+    function checkRace() {
+      const v = document.getElementById('rIn').value.trim().toUpperCase();
+      if (v===raceWord) { chime('ok'); addStars(1); document.getElementById('rFb').innerHTML=`<div class="fb ok">🏆 Correct! ${raceWord} (+1 Star)</div>`; }
+      else { chime('no'); document.getElementById('rFb').innerHTML=`<div class="fb no">Hint: Starts with "${raceWord[0]}".</div>`; }
+    }
+
+    function renderStudio(main, m, lvl) {
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>🛠️ Teacher Studio</h2>
+          <div class="row">
+            <button class="pill ${studioSection==='story'?'active':''}" onclick="studioSection='story';renderMain()">+ Reading Story</button>
+            <button class="pill ${studioSection==='listen'?'active':''}" onclick="studioSection='listen';renderMain()">+ Listening Q</button>
+            <button class="pill ${studioSection==='grammar'?'active':''}" onclick="studioSection='grammar';renderMain()">+ Grammar Q</button>
+            <button class="pill ${studioSection==='wheel'?'active':''}" onclick="studioSection='wheel';renderMain()">+ Wheel Prompt</button>
+            <button class="pill ${studioSection==='backup'?'active':''}" onclick="studioSection='backup';renderMain()">Backup</button>
+          </div>
+        </div>
+        <div id="studioBody"></div>
+      `;
+      const sb = document.getElementById('studioBody');
+      if (studioSection==='story') {
+        sb.innerHTML = `
+          <div class="sub sage" style="display:grid;gap:10px;">
+            <strong>+ Add Reading Story (with Picture Upload)</strong>
+            <div class="grid-2">
+              <input id="csTitle" class="field" placeholder="Story Title" />
+              <select id="csLvl" class="field">${Object.keys(LEVEL_META).map(k=>`<option value="${k}" ${k===lvl?'selected':''}>${LEVEL_META[k].label}</option>`).join('')}</select>
+              <input id="csMeet" class="field" type="number" min="1" max="100" value="${m.num}" placeholder="Meeting #" />
+              <input id="csImg" class="field" type="file" accept="image/*" onchange="handleStoryImg(event)" />
+            </div>
+            ${draftStoryImg ? `<img src="${draftStoryImg}" style="max-height:150px;border-radius:12px;" />` : ''}
+            <textarea id="csText" class="field" rows="4" placeholder="Paste story paragraphs here..."></textarea>
+            <div class="row between"><strong>Questions (${draftStoryQs.length})</strong><button class="pill gold-solid" onclick="draftStoryQs.push({q:'',opts:['',''],a:0});renderMain()">+ Add Question</button></div>
+            ${draftStoryQs.map((q,i)=>`<div class="sub" style="display:grid;gap:6px;"><input class="field" placeholder="Question ${i+1}" value="${q.q}" oninput="draftStoryQs[${i}].q=this.value" /><div class="grid-2"><input class="field" placeholder="Option A (Correct)" value="${q.opts[0]}" oninput="draftStoryQs[${i}].opts[0]=this.value" /><input class="field" placeholder="Option B" value="${q.opts[1]}" oninput="draftStoryQs[${i}].opts[1]=this.value" /></div></div>`).join('')}
+            <button class="pill forest" style="justify-content:center;" onclick="saveStoryStudio()">Save Reading Story</button>
+          </div>
+        `;
+      } else if (studioSection==='listen') {
+        sb.innerHTML = `<div class="sub sage" style="display:grid;gap:10px;"><strong>+ Add Listening Question</strong><select id="clLvl" class="field">${Object.keys(LEVEL_META).map(k=>`<option value="${k}" ${k===lvl?'selected':''}>${LEVEL_META[k].label}</option>`).join('')}</select><input id="clPrompt" class="field" placeholder="Spoken sentence / prompt" /><div class="grid-2"><input id="clO0" class="field" placeholder="Option A (Correct)" /><input id="clO1" class="field" placeholder="Option B" /></div><button class="pill forest" onclick="saveListenStudio()">Save Listening Question</button></div>`;
+      } else if (studioSection==='grammar') {
+        sb.innerHTML = `<div class="sub gold" style="display:grid;gap:10px;"><strong>+ Add Grammar Question</strong><select id="cgLvl" class="field">${Object.keys(LEVEL_META).map(k=>`<option value="${k}" ${k===lvl?'selected':''}>${LEVEL_META[k].label}</option>`).join('')}</select><input id="cgQ" class="field" placeholder="Question" /><div class="grid-2"><input id="cgO0" class="field" placeholder="Option A (Correct)" /><input id="cgO1" class="field" placeholder="Option B" /></div><input id="cgExp" class="field" placeholder="Short explanation" /><button class="pill forest" onclick="saveGrammarStudio()">Save Grammar Question</button></div>`;
+      } else if (studioSection==='wheel') {
+        sb.innerHTML = `<div class="sub" style="display:grid;gap:10px;"><strong>+ Add Speaking Wheel Prompt</strong><select id="cwLvl" class="field">${Object.keys(LEVEL_META).map(k=>`<option value="${k}" ${k===lvl?'selected':''}>${LEVEL_META[k].label}</option>`).join('')}</select><input id="cwTxt" class="field" placeholder="e.g., Describe your favorite holiday!" /><button class="pill forest" onclick="saveWheelStudio()">Save Prompt</button></div>`;
+      } else {
+        sb.innerHTML = `<div class="sub"><strong>Custom Items:</strong> Stories (${state.customStories.length}) • Listening (${state.customListening.length}) • Grammar (${state.customGrammar.length}) • Wheel (${state.customWheel.length})<div class="row" style="margin-top:10px;"><button class="pill forest" onclick="exportJSON()">📤 Export JSON Backup</button><label class="pill sage">📥 Import JSON Backup <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" /></label></div></div>`;
+      }
+    }
+    function handleStoryImg(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ draftStoryImg=r.result; renderMain(); toast('Picture attached!'); }; r.readAsDataURL(f); }
+    function saveStoryStudio() {
+      const title=document.getElementById('csTitle').value.trim(), text=document.getElementById('csText').value.trim();
+      if(!title||!text){ toast('Add a title and story text.'); return; }
+      state.customStories.push({ id:'st_'+Date.now(), title, level:document.getElementById('csLvl').value, meeting:Number(document.getElementById('csMeet').value)||1, imageDataUrl:draftStoryImg, text, questions:draftStoryQs.filter(q=>q.q.trim()) });
+      draftStoryImg=''; draftStoryQs=[]; saveState(); toast(`Saved "${title}"!`);
+    }
+    function saveListenStudio() { const p=document.getElementById('clPrompt').value.trim(); if(!p)return; state.customListening.push({ id:'l_'+Date.now(), level:document.getElementById('clLvl').value, prompt:p, opts:[document.getElementById('clO0').value.trim()||'Option A',document.getElementById('clO1').value.trim()||'Option B'], a:0 }); saveState(); toast('Saved!'); }
+    function saveGrammarStudio() { const q=document.getElementById('cgQ').value.trim(); if(!q)return; state.customGrammar.push({ id:'g_'+Date.now(), level:document.getElementById('cgLvl').value, q, opts:[document.getElementById('cgO0').value.trim()||'Option A',document.getElementById('cgO1').value.trim()||'Option B'], a:0, exp:document.getElementById('cgExp').value.trim() }); saveState(); toast('Saved!'); }
+    function saveWheelStudio() { const t=document.getElementById('cwTxt').value.trim(); if(!t)return; state.customWheel.push({ id:'w_'+Date.now(), level:document.getElementById('cwLvl').value, text:t }); saveState(); document.getElementById('cwTxt').value=''; toast('Saved!'); }
+    function exportJSON() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download=`linguelle-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); }
+    function importJSON(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ state=Object.assign(JSON.parse(JSON.stringify(defaultState)),JSON.parse(r.result)); saveState(); syncHeader(); renderMain(); toast('Backup imported!'); }catch(err){ toast('Invalid JSON file.'); } }; r.readAsText(f); }
+
+    /* ============================================================
+       8. LISTENERS & BOOT
+       ============================================================ */
+    document.getElementById('stuSelect').addEventListener('change', e => {
+      state.activeStudentId = e.target.value; listenChunk = 0; raceWord = ''; lastWheelText = '';
+      saveState(); syncHeader(); renderMain();
+    });
+    document.getElementById('jumpMeetingSelect').addEventListener('change', e => {
+      curProg().meeting = Number(e.target.value) || 1; listenChunk = 0; raceWord = '';
+      saveState(); syncHeader(); renderMain();
+    });
+    document.querySelectorAll('.level-btn').forEach(b => b.addEventListener('click', () => {
+      curStu().currentLevel = b.dataset.level; listenChunk = 0; raceWord = ''; lastWheelText = '';
+      saveState(); syncHeader(); renderMain();
+    }));
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+      state.activeTab = b.dataset.tab; saveState(); syncHeader(); renderMain();
+    }));
+    document.getElementById('btnSound').addEventListener('click', () => {
+      state.soundOn = !state.soundOn; saveState(); syncHeader();
+    });
+
+    window.onload = function () { timerSec = state.timerLen * 60; syncHeader(); renderMain(); };
+  </script>
+</body>
+</html>
