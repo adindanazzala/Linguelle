@@ -1311,23 +1311,27 @@
 
     /* Audio / Speech */
     function speak(text, rateOverride) {
-      if (!state.soundOn) return;
+      if (!state.soundOn) { toast('Sound is turned off.'); return; }
+      if (!text || !String(text).trim()) return;
       if (!('speechSynthesis' in window)) { toast('Speech not supported on this browser.'); return; }
       try {
         window.speechSynthesis.cancel();
         speechPaused = false;
         updatePauseBtn();
-        const u = new SpeechSynthesisUtterance(text);
+        const u = new SpeechSynthesisUtterance(String(text));
         u.onend = () => { speechPaused = false; updatePauseBtn(); };
+        u.onerror = () => { speechPaused = false; updatePauseBtn(); };
         u.rate = rateOverride || state.speechRate || 1.0;
         u.lang = 'en-US';
         const voices = window.speechSynthesis.getVoices();
-        if (state.selectedVoice) {
+        if (state.selectedVoice && voices.length) {
           const v = voices.find(x => x.name === state.selectedVoice);
           if (v) u.voice = v;
         }
         window.speechSynthesis.speak(u);
-      } catch (e) {}
+      } catch (e) {
+        toast('Could not play audio.');
+      }
     }
     function toggleSound() {
       state.soundOn = !state.soundOn;
@@ -1946,6 +1950,14 @@
               </div>
             </div>
             ${state.hideListenScript ? '' : `<div id="listenText" style="font-family:var(--font-serif);font-size:1.08rem;">${esc(m.listenChunks[listenChunk])}</div>`}
+            ${voices.length ? `
+              <div class="row" style="margin-top:10px;">
+                <select class="field" style="width:auto;max-width:260px;" onchange="state.selectedVoice=this.value;saveState();">
+                  <option value="">Default Natural Voice</option>
+                  ${voices.slice(0,25).map(v=>`<option value="${esc(v.name)}" ${state.selectedVoice===v.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}
+                </select>
+              </div>
+            ` : ''}
           </div>
         `}
 
@@ -2503,6 +2515,11 @@
     }
     window.addEventListener('DOMContentLoaded', bootApp);
     window.onload = bootApp;
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        if (state.activeTab === 'listening') renderMain();
+      };
+    }
   </script>
 </body>
 </html>
