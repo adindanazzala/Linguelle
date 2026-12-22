@@ -1,0 +1,2619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Linguelle — English Studio</title>
+  <style>
+    /* =====================================================================
+       LINGUELLE — ENGLISH STUDIO DESIGN TOKENS
+       Palette: Deep Forest Green, Sage Green, Warm Gold & Butter Cream
+       100% self-contained, zero external CDNs or fonts.
+       ===================================================================== */
+    :root {
+      --bg-paper: #fbf9f2;
+      --bg-dot: #dce3d5;
+      --surface: #fbf9f2;
+      --surface-white: #ffffff;
+      --surface-sage: #edf2e8;
+      --surface-sage-deep: #dce3d5;
+      --forest: #213825;
+      --forest-mid: #325238;
+      --sage: #8fa182;
+      --sage-dark: #5f7153;
+      --gold: #d99e4e;
+      --gold-dark: #9c6b24;
+      --gold-soft: #fbf2e1;
+      --coral: #c85a4b;
+      --coral-soft: #fbece9;
+      --blue: #2f5d8a;
+      --blue-soft: #eaf1f8;
+      --ink: #222b23;
+      --muted: #5d695e;
+      --border: #d8dfd2;
+      --shadow: 0 6px 20px rgba(33, 56, 37, 0.08);
+      --radius: 18px;
+      --font-serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      line-height: 1.5;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .app-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 14px 48px;
+    }
+
+    /* Header & Stationery Shell */
+    .topbar {
+      background: var(--surface-white);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px dashed var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      color: var(--forest);
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.84rem;
+      color: var(--sage-dark);
+      font-style: italic;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .between { justify-content: space-between; }
+
+    /* Pills & Touch-Friendly Buttons */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-white);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .pill:hover { background: var(--surface-sage); border-color: var(--sage); }
+    .pill:active { transform: scale(0.97); }
+    .pill.active, .pill.forest {
+      background: var(--forest);
+      color: #ffffff;
+      border-color: var(--forest);
+    }
+    .pill.forest:hover { background: var(--forest-mid); }
+    .pill.sage {
+      background: var(--surface-sage);
+      color: var(--forest);
+      border-color: var(--sage);
+    }
+    .pill.gold {
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      border-color: var(--gold);
+    }
+    .pill.gold-solid {
+      background: var(--gold);
+      color: #ffffff;
+      border-color: var(--gold-dark);
+    }
+    .pill.coral {
+      background: var(--coral-soft);
+      color: var(--coral);
+      border-color: var(--coral);
+    }
+
+    .field {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-white);
+      color: var(--ink);
+      outline: none;
+    }
+    .field:focus {
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px rgba(143, 161, 130, 0.25);
+    }
+
+    .controls-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1.5px dashed var(--border);
+    }
+
+    .level-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .level-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+    .level-btn.active {
+      background: var(--forest);
+      color: #ffffff;
+      border-color: var(--forest);
+    }
+
+    .pacer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 10px;
+      font-size: 0.82rem;
+    }
+    .pacer-chip {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-white);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .pacer-chip.done {
+      background: var(--surface-sage);
+      border-color: var(--forest);
+      color: var(--forest);
+    }
+
+    /* Timer Box */
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px 4px 12px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1.5px solid var(--gold);
+    }
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--forest);
+      min-width: 56px;
+      text-align: center;
+    }
+
+    /* Main Navigation Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-white);
+      color: var(--forest);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(33,56,37,0.04);
+    }
+    .tab-btn.active {
+      background: var(--forest);
+      color: #ffffff;
+      border-color: var(--forest);
+    }
+
+    /* Main Card & Layout Helpers */
+    .card {
+      background: var(--surface-white);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px dashed var(--border);
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      color: var(--forest);
+      font-size: 1.38rem;
+    }
+
+    .sub {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .sub.sage { background: var(--surface-sage); border-color: var(--sage); }
+    .sub.gold { background: var(--gold-soft); border-color: var(--gold); }
+    .sub.coral { background: var(--coral-soft); border-color: var(--coral); }
+    .sub.blue { background: var(--blue-soft); border-color: var(--blue); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+
+    .muted { color: var(--muted); font-size: 0.9rem; }
+
+    /* Student Cards & Management Buttons */
+    .stu-card {
+      background: var(--surface-white);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .stu-card:hover { border-color: var(--sage); }
+    .stu-card.active {
+      background: var(--surface-sage);
+      border-color: var(--forest);
+      box-shadow: 0 0 0 2px var(--gold);
+    }
+    .stu-card.archived {
+      opacity: 0.78;
+      border-style: dashed;
+      background: #f4f3ec;
+      cursor: default;
+    }
+
+    .mini-btn {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      background: var(--surface-white);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      min-height: 30px;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--surface-sage); }
+    .mini-btn.edit { border-color: var(--sage); color: var(--forest); }
+    .mini-btn.arch { border-color: var(--gold); color: var(--gold-dark); background: var(--gold-soft); }
+    .mini-btn.del  { border-color: var(--coral); color: var(--coral); background: var(--coral-soft); }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .status-badge.active { background: var(--surface-sage); color: var(--forest); border: 1px solid var(--sage); }
+    .status-badge.archived { background: var(--gold-soft); color: var(--gold-dark); border: 1px solid var(--gold); }
+
+    /* Tables */
+    .tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+    }
+    .tbl th, .tbl td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .tbl th {
+      color: var(--forest);
+      font-family: var(--font-serif);
+      background: var(--bg-paper);
+    }
+
+    /* Quiz Options & Inline Teacher Bar */
+    .q-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-paper);
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .q-card {
+      background: var(--surface-white);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .q-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .opt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .opt-btn {
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .opt-btn:hover { background: var(--surface-sage); border-color: var(--sage); }
+    .opt-btn.correct { background: #dff1df; border-color: var(--forest); color: var(--forest); font-weight: 800; }
+    .opt-btn.wrong { background: var(--coral-soft); border-color: var(--coral); color: var(--coral); }
+
+    /* Script Hidden Placeholder */
+    .script-hidden-box {
+      background: #e9efe4;
+      border: 1.5px dashed var(--sage);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      color: var(--forest);
+      font-style: italic;
+      font-size: 0.95rem;
+    }
+
+    /* Grammar Formula Matrix */
+    .formula-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .f-chip {
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1.5px solid transparent;
+      font-size: 0.9rem;
+    }
+    .f-pos { background: var(--surface-sage); border-color: var(--sage); color: var(--forest); }
+    .f-neg { background: var(--coral-soft); border-color: var(--coral); color: #7e2e24; }
+    .f-que { background: var(--blue-soft); border-color: var(--blue); color: #1d4266; }
+
+    /* Vocab Chips & Story */
+    .vocab-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-sage);
+      border: 1.5px solid var(--sage);
+      color: var(--forest);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .story-box {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      line-height: 1.7;
+      color: var(--forest);
+    }
+    .story-emo {
+      font-size: 3.4rem;
+      text-align: center;
+      padding: 16px;
+      background: var(--gold-soft);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+    }
+
+    /* Speaking Wheel */
+    .wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0;
+    }
+    .wheel-circle {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 6px solid var(--forest);
+      background: conic-gradient(
+        var(--surface-sage) 0deg 60deg,
+        var(--gold-soft) 60deg 120deg,
+        var(--surface-sage-deep) 120deg 180deg,
+        var(--coral-soft) 180deg 240deg,
+        var(--blue-soft) 240deg 300deg,
+        var(--gold-soft) 300deg 360deg
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: transform 1.4s cubic-bezier(0.18, 0.89, 0.25, 1);
+      position: relative;
+    }
+    .wheel-pointer {
+      font-size: 1.6rem;
+      color: var(--coral);
+      margin-bottom: -10px;
+      z-index: 2;
+    }
+
+    /* Break Games */
+    .mem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .mem-card {
+      min-height: 92px;
+      border-radius: 16px;
+      border: 2px solid var(--forest);
+      background: var(--forest);
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      cursor: pointer;
+    }
+    .mem-card.open, .mem-card.matched {
+      background: var(--surface-white);
+      color: var(--forest);
+      border-color: var(--gold);
+    }
+    .mem-card.matched {
+      background: var(--surface-sage);
+      border-color: var(--sage);
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-width: 620px;
+      margin: 12px auto;
+    }
+    .board-tile {
+      min-height: 58px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-paper);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      position: relative;
+    }
+    .board-tile.special { background: var(--gold-soft); border-color: var(--gold); }
+    .board-tile.here {
+      background: var(--forest);
+      color: #ffffff;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold);
+    }
+
+    /* Modals & Toast */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(33, 56, 37, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface-white);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--forest);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Print A4 Worksheet Layout */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111111 !important;
+      }
+      .no-print, .topbar, .tabs-bar, .modal-bg, .toast {
+        display: none !important;
+      }
+      .app-wrap { max-width: 100%; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      @page { size: A4; margin: 16mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- ===== HEADER & CONTROLS ===== -->
+    <header class="topbar no-print">
+      <div class="brand-row">
+        <div class="brand">
+          <svg width="46" height="46" viewBox="0 0 48 48" aria-label="Linguelle Logo">
+            <rect x="2" y="2" width="44" height="44" rx="14" fill="#213825"/>
+            <path d="M16 12v22h17" stroke="#FBF9F2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M26 14c5 0 8 3 8 8-5 0-8-3-8-8z" fill="#D99E4E"/>
+            <circle cx="24" cy="24" r="2.2" fill="#8FA182"/>
+          </svg>
+          <div>
+            <h1 class="brand-title">Linguelle — English Studio</h1>
+            <div class="brand-sub">Learn with grace. • v7</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="timer-box">
+            <button class="mini-btn" id="btn60" onclick="setTimerLen(60)">60m</button>
+            <button class="mini-btn active" id="btn90" onclick="setTimerLen(90)">90m</button>
+            <span class="timer-display" id="timerDisplay">90:00</span>
+            <button class="mini-btn edit" id="btnTimerToggle" onclick="toggleTimer()">Start</button>
+            <button class="mini-btn" onclick="resetTimer()">Reset</button>
+          </div>
+          <button class="pill sage" id="btnSound" onclick="toggleSound()">🔊 Sound: On</button>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="row">
+          <select id="stuSelect" class="field" style="width:auto;min-width:220px;" onchange="selectStudent(this.value)"></select>
+          <span class="pill gold" id="meetingPill">A1 • Meeting 1 of 100</span>
+          <select id="jumpMeetingSelect" class="field" style="width:auto;max-width:230px;" onchange="jumpToMeeting(Number(this.value))"></select>
+        </div>
+        <div class="level-bar">
+          <button class="level-btn" data-level="PRE" onclick="switchLevel('PRE')">TK B</button>
+          <button class="level-btn" data-level="A1" onclick="switchLevel('A1')">A1</button>
+          <button class="level-btn" data-level="A2" onclick="switchLevel('A2')">A2</button>
+          <button class="level-btn" data-level="B1" onclick="switchLevel('B1')">B1</button>
+          <button class="level-btn" data-level="B2" onclick="switchLevel('B2')">B2</button>
+        </div>
+      </div>
+
+      <div class="row between" style="padding-top:8px;">
+        <div id="meetingThemeLabel" style="font-family:var(--font-serif);font-weight:700;color:var(--forest);"></div>
+        <div class="row">
+          <button class="pill" onclick="stepMeeting(-1)">← Prev</button>
+          <button class="pill forest" onclick="stepMeeting(1)">Next →</button>
+        </div>
+      </div>
+
+      <div class="pacer-row" id="pacerRow"></div>
+    </header>
+
+    <!-- ===== NAVIGATION TABS ===== -->
+    <nav class="tabs-bar no-print">
+      <button class="tab-btn" data-tab="progress" onclick="switchTab('progress')">📊 Progress &amp; Students</button>
+      <button class="tab-btn" data-tab="listening" onclick="switchTab('listening')">🎧 Listening</button>
+      <button class="tab-btn" data-tab="reading" onclick="switchTab('reading')">📖 Reading</button>
+      <button class="tab-btn" data-tab="grammar" onclick="switchTab('grammar')">🧩 Grammar</button>
+      <button class="tab-btn" data-tab="speaking" onclick="switchTab('speaking')">🎡 Speaking Wheel</button>
+      <button class="tab-btn" data-tab="games" onclick="switchTab('games')">🎲 Break Games</button>
+      <button class="tab-btn" data-tab="studio" onclick="switchTab('studio')">🛠️ Teacher Studio</button>
+      <button class="tab-btn" data-tab="print" onclick="switchTab('print')">🖨️ Print A4</button>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="card" id="mainArea"></main>
+  </div>
+
+  <!-- ===== ADD STUDENT MODAL ===== -->
+  <div class="modal-bg" id="addStudentModal">
+    <div class="modal">
+      <div class="row between" style="margin-bottom:12px;">
+        <h3 style="margin:0;font-family:var(--font-serif);">+ Add Student</h3>
+        <button class="pill" onclick="closeModal('addStudentModal')">✖</button>
+      </div>
+      <div style="display:grid;gap:10px;">
+        <label class="muted"><strong>Student Name</strong>
+          <input type="text" id="newStuName" class="field" placeholder="e.g. Nadia" style="margin-top:4px;" />
+        </label>
+        <label class="muted"><strong>Starting Level</strong>
+          <select id="newStuLevel" class="field" style="margin-top:4px;">
+            <option value="PRE">Pre-Literate (TK B)</option>
+            <option value="A1" selected>A1 (Starter)</option>
+            <option value="A2">A2 (Elementary)</option>
+            <option value="B1">B1 (Intermediate)</option>
+            <option value="B2">B2 (Upper-Intermediate)</option>
+          </select>
+        </label>
+        <label class="muted"><strong>Initial Note (optional)</strong>
+          <input type="text" id="newStuNote" class="field" placeholder="Goals, strengths, or reminder..." style="margin-top:4px;" />
+        </label>
+        <div class="row" style="justify-content:flex-end;margin-top:4px;">
+          <button class="pill" onclick="closeModal('addStudentModal')">Cancel</button>
+          <button class="pill forest" onclick="addStudent()">Add Student</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EDIT STUDENT MODAL ===== -->
+  <div class="modal-bg" id="editStudentModal">
+    <div class="modal">
+      <div class="row between" style="margin-bottom:12px;">
+        <h3 style="margin:0;font-family:var(--font-serif);">✏️ Edit Student</h3>
+        <button class="pill" onclick="closeModal('editStudentModal')">✖</button>
+      </div>
+      <div style="display:grid;gap:10px;">
+        <input type="hidden" id="editStuId" />
+        <label class="muted"><strong>Student Name</strong>
+          <input type="text" id="editStuName" class="field" placeholder="Student Name" style="margin-top:4px;" />
+        </label>
+        <label class="muted"><strong>Current Level</strong> (keeps all progressByLevel intact)
+          <select id="editStuLevel" class="field" style="margin-top:4px;">
+            <option value="PRE">Pre-Literate (TK B)</option>
+            <option value="A1">A1 (Starter)</option>
+            <option value="A2">A2 (Elementary)</option>
+            <option value="B1">B1 (Intermediate)</option>
+            <option value="B2">B2 (Upper-Intermediate)</option>
+          </select>
+        </label>
+        <div class="row" style="justify-content:flex-end;margin-top:4px;">
+          <button class="pill" onclick="closeModal('editStudentModal')">Cancel</button>
+          <button class="pill forest" onclick="saveEditStudent()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DELETE STUDENT CONFIRMATION MODAL ===== -->
+  <div class="modal-bg" id="deleteStudentModal">
+    <div class="modal" style="text-align:center;">
+      <div style="font-size:2.4rem;margin-bottom:4px;">🗑️</div>
+      <h3 style="margin:0 0 8px;font-family:var(--font-serif);">Delete Student?</h3>
+      <p class="muted" id="deleteStuMsg" style="margin:0 0 16px;font-size:0.95rem;"></p>
+      <input type="hidden" id="deleteStuId" />
+      <div style="display:grid;gap:9px;">
+        <button class="pill gold-solid" style="justify-content:center;padding:11px;" onclick="archiveInsteadOfDelete()">📦 Archive Instead</button>
+        <button class="pill coral" style="justify-content:center;padding:11px;" onclick="confirmDeleteStudent()">🗑️ Delete Permanently</button>
+        <button class="pill" style="justify-content:center;padding:10px;" onclick="closeModal('deleteStudentModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADD / EDIT QUESTION MODAL (ALL SECTIONS) ===== -->
+  <div class="modal-bg" id="questionModal">
+    <div class="modal">
+      <div class="row between" style="margin-bottom:12px;">
+        <h3 style="margin:0;font-family:var(--font-serif);" id="qModalTitle">Edit Question</h3>
+        <button class="pill" onclick="closeModal('questionModal')">✖</button>
+      </div>
+      <div style="display:grid;gap:9px;">
+        <input type="hidden" id="qmSection" />
+        <input type="hidden" id="qmId" />
+        <label class="muted"><strong>Question Text</strong>
+          <textarea id="qmText" class="field" rows="2" placeholder="Enter question..." style="margin-top:4px;"></textarea>
+        </label>
+        <label class="muted"><strong>Correct Answer (Option A)</strong>
+          <input type="text" id="qmOptA" class="field" placeholder="Correct answer" style="margin-top:4px;" />
+        </label>
+        <label class="muted"><strong>Option B (Distractor 1)</strong>
+          <input type="text" id="qmOptB" class="field" placeholder="Option B" style="margin-top:4px;" />
+        </label>
+        <label class="muted"><strong>Option C (Distractor 2, optional)</strong>
+          <input type="text" id="qmOptC" class="field" placeholder="Option C (leave blank for 2-choice)" style="margin-top:4px;" />
+        </label>
+        <div class="row" style="justify-content:flex-end;margin-top:4px;">
+          <button class="pill" onclick="closeModal('questionModal')">Cancel</button>
+          <button class="pill forest" onclick="saveQuestionModal()">Save Question</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VOCABULARY EDITOR MODAL ===== -->
+  <div class="modal-bg" id="vocabModal">
+    <div class="modal">
+      <div class="row between" style="margin-bottom:12px;">
+        <h3 style="margin:0;font-family:var(--font-serif);">📚 Edit Vocabulary Words</h3>
+        <button class="pill" onclick="closeModal('vocabModal')">✖</button>
+      </div>
+      <div id="vocabModalList" style="display:grid;gap:8px;max-height:280px;overflow-y:auto;margin-bottom:12px;"></div>
+      <div class="row" style="margin-bottom:12px;">
+        <input type="text" id="newVocabEmoji" class="field" placeholder="🌟" style="width:66px;text-align:center;" />
+        <input type="text" id="newVocabWord" class="field" placeholder="New word..." style="flex:1;" />
+        <button class="pill forest" onclick="addVocabWord()">+ Add</button>
+      </div>
+      <div class="row between">
+        <button class="mini-btn arch" onclick="resetMeetingVocab()">↺ Reset Default Vocab</button>
+        <button class="pill" onclick="closeModal('vocabModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TIME'S UP MODAL ===== -->
+  <div class="modal-bg" id="timeUpModal">
+    <div class="modal" style="text-align:center;">
+      <div style="font-size:2.8rem;margin-bottom:6px;">⏰</div>
+      <h2 style="margin:0 0 8px;font-family:var(--font-serif);">Time's Up!</h2>
+      <p class="muted" style="margin:0 0 16px;">Wonderful lesson today! Don't forget to award a star or log today's meeting notes.</p>
+      <div class="row" style="justify-content:center;">
+        <button class="pill gold-solid" onclick="addStars(1);closeModal('timeUpModal');renderMain();toast('Great job! +1 Star!')">⭐ +1 Star</button>
+        <button class="pill forest" onclick="closeModal('timeUpModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BOARD GAME CHALLENGE MODAL ===== -->
+  <div class="modal-bg" id="boardModal">
+    <div class="modal" style="text-align:center;">
+      <h2 style="margin:0 0 8px;font-family:var(--font-serif);">🎲 Mini Challenge Card</h2>
+      <div class="sub gold" id="boardChallengeText" style="font-size:1.1rem;font-weight:700;"></div>
+      <div class="row" style="justify-content:center;margin-top:12px;">
+        <button class="pill sage" onclick="speak(document.getElementById('boardChallengeText').textContent)">🔊 Read Aloud</button>
+        <button class="pill forest" onclick="closeModal('boardModal');addStars(1);toast('Done! +1 Star!');">✅ Done! (+1 Star)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script>
+    /* =====================================================================
+       LINGUELLE — ENGLISH STUDIO APPLICATION LOGIC
+       100% offline-capable, localStorage key: 'linguelle_studio_v2'
+       + IndexedDB store for MP3 audio files ('linguelle_audio_db')
+       Full updates: Hide/Show Script, MP3 Upload, Shuffled Options, Vocab Editor.
+       ===================================================================== */
+    const STORAGE_KEY = 'linguelle_studio_v2';
+
+    /* ---- IndexedDB helper for offline MP3 audio ---- */
+    let audioDB = null;
+    let currentAudioURL = null;
+    let currentAudioKey = null;
+
+    function openAudioDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) { resolve(null); return; }
+        const req = indexedDB.open('linguelle_audio_db', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('audio')) db.createObjectStore('audio');
+        };
+        req.onsuccess = (e) => { audioDB = e.target.result; resolve(audioDB); };
+        req.onerror = () => resolve(null);
+      });
+    }
+    function saveAudioBlob(key, blob) {
+      return openAudioDB().then(db => {
+        if (!db) return false;
+        return new Promise((res) => {
+          const tx = db.transaction('audio', 'readwrite');
+          tx.objectStore('audio').put(blob, key);
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => res(false);
+        });
+      });
+    }
+    function getAudioBlob(key) {
+      return openAudioDB().then(db => {
+        if (!db) return null;
+        return new Promise((res) => {
+          const tx = db.transaction('audio', 'readonly');
+          const rq = tx.objectStore('audio').get(key);
+          rq.onsuccess = () => res(rq.result || null);
+          rq.onerror = () => res(null);
+        });
+      });
+    }
+    function deleteAudioBlob(key) {
+      return openAudioDB().then(db => {
+        if (!db) return false;
+        return new Promise((res) => {
+          const tx = db.transaction('audio', 'readwrite');
+          tx.objectStore('audio').delete(key);
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => res(false);
+        });
+      });
+    }
+
+    const LEVEL_META = {
+      PRE: { short: 'TK B', label: 'Pre-Literate (TK B)' },
+      A1:  { short: 'A1',   label: 'A1 (Starter)' },
+      A2:  { short: 'A2',   label: 'A2 (Elementary)' },
+      B1:  { short: 'B1',   label: 'B1 (Intermediate)' },
+      B2:  { short: 'B2',   label: 'B2 (Upper-Intermediate)' }
+    };
+
+    const PACER_BLOCKS = [
+      { id: 'warm',  label: 'Warm-up',    m60: 5,  m90: 8 },
+      { id: 'listen',label: 'Listening',  m60: 10, m90: 15 },
+      { id: 'read',  label: 'Reading',    m60: 10, m90: 15 },
+      { id: 'gram',  label: 'Grammar',    m60: 10, m90: 15 },
+      { id: 'speak', label: 'Speaking',   m60: 10, m90: 15 },
+      { id: 'game',  label: 'Break Game', m60: 10, m90: 12 },
+      { id: 'wrap',  label: 'Wrap-up',    m60: 5,  m90: 10 }
+    ];
+
+    const THEMES = [
+      { title: 'The Friendly Giant Bear', emo: '🐻', place: 'forest', obj: 'honey jar', act: 'sharing snacks', adj: 'kind' },
+      { title: 'Midnight Train to Bandung', emo: '🚂', place: 'station', obj: 'ticket', act: 'watching lights', adj: 'excited' },
+      { title: 'Sunny Morning Market', emo: '🧺', place: 'market', obj: 'mango', act: 'buying fruit', adj: 'fresh' },
+      { title: 'Rainy Day Library', emo: '📚', place: 'library', obj: 'storybook', act: 'reading quietly', adj: 'cozy' },
+      { title: 'Little Garden Seeds', emo: '🌱', place: 'garden', obj: 'watering can', act: 'planting flowers', adj: 'patient' },
+      { title: 'Cloudy Mountain Hike', emo: '⛰️', place: 'hill', obj: 'backpack', act: 'climbing slowly', adj: 'brave' },
+      { title: 'The Lost Blue Hat', emo: '🧢', place: 'park', obj: 'blue hat', act: 'looking around', adj: 'helpful' },
+      { title: 'Paper Boat on the River', emo: '⛵', place: 'river', obj: 'paper boat', act: 'folding paper', adj: 'creative' },
+      { title: 'Busy Kitchen Pancakes', emo: '🥞', place: 'kitchen', obj: 'warm plate', act: 'mixing batter', adj: 'hungry' },
+      { title: 'Starry Night Telescope', emo: '🔭', place: 'balcony', obj: 'notebook', act: 'counting stars', adj: 'curious' }
+    ];
+
+    const GRAMMAR_GUIDES = [
+      { name: 'Present Simple (Daily Habits)', pos: 'Subject + V1(s/es)', neg: 'Subject + do/does not + V1', que: 'Do/Does + Subject + V1?', tip: 'Use -s/-es with he, she, and it.' },
+      { name: 'Present Continuous (Happening Now)', pos: 'Subject + am/is/are + V-ing', neg: 'Subject + am/is/are not + V-ing', que: 'Am/Is/Are + Subject + V-ing?', tip: 'Great for describing pictures and live actions.' },
+      { name: 'Past Simple (Finished Actions)', pos: 'Subject + V2', neg: 'Subject + did not + V1', que: 'Did + Subject + V1?', tip: 'After did/didn’t, always return the verb to V1.' },
+      { name: 'Future with "Going To" (Plans)', pos: 'Subject + am/is/are going to + V1', neg: 'Subject + am/is/are not going to + V-ing (base V1)', que: 'Am/Is/Are + Subject + going to + V1?', tip: 'Use for plans you already decided.' },
+      { name: 'Modal "Can / Should" (Ability & Advice)', pos: 'Subject + can/should + V1', neg: 'Subject + cannot/should not + V1', que: 'Can/Should + Subject + V1?', tip: 'Never add -s or -ed after a modal verb.' }
+    ];
+    // Fix minor typo in Future neg formula
+    GRAMMAR_GUIDES[3].neg = 'Subject + am/is/are not going to + V1';
+
+    const WHEEL_BASE = [
+      'Describe your favorite breakfast in 3 sentences.',
+      'Tell a tiny story about a lost umbrella.',
+      'Name 3 things you see around you and spell one.',
+      'What would you bring on a trip to the beach?',
+      'Say two polite sentences to order a drink.',
+      'If you could talk to one animal, which one and why?',
+      'Describe your best day last week.',
+      'Give a friend 2 good tips for learning English.'
+    ];
+
+    const BOARD_CHALLENGES = [
+      'Say 3 animals that start with the letter B or C!',
+      'Make a happy sentence using the word "yesterday".',
+      'Spell the word "FRIEND" out loud!',
+      'Count backwards from 10 to 1 in English.',
+      'Name 2 fruits you like and 1 you do not like.',
+      'Ask your teacher a polite question using "Can I...?"'
+    ];
+
+    function emptyProgressByLevel() {
+      return {
+        PRE: { meeting: 1, stars: 0, log: [] },
+        A1:  { meeting: 1, stars: 0, log: [] },
+        A2:  { meeting: 1, stars: 0, log: [] },
+        B1:  { meeting: 1, stars: 0, log: [] },
+        B2:  { meeting: 1, stars: 0, log: [] }
+      };
+    }
+
+    function makeStudent(id, name, level, initMeeting = 1, initStars = 0, initLog = []) {
+      const p = emptyProgressByLevel();
+      p[level] = { meeting: initMeeting, stars: initStars, log: initLog };
+      return { id, name, currentLevel: level, archived: false, progressByLevel: p, writingDrafts: {}, pacerDone: {} };
+    }
+
+    const defaultState = {
+      soundOn: true, speechRate: 1.0, selectedVoice: '', timerLen: 90,
+      activeTab: 'progress', activeStudentId: 'stu_bima',
+      showArchived: false, showTeacherBtns: true,
+      hideListenScript: false, shuffleOptions: true,
+      customAudioMeta: {},
+      customVocab: {},
+      students: [
+        makeStudent('stu_alya',  'Alya',  'PRE', 1, 5,  []),
+        makeStudent('stu_bima',  'Bima',  'A1',  1, 8,  [{ date: '2026-12-19', meeting: 1, theme: 'The Friendly Giant Bear', score: '28/35', notes: 'Loved the story!' }]),
+        makeStudent('stu_chika', 'Chika', 'A2',  2, 12, [{ date: '2026-12-18', meeting: 1, theme: 'Midnight Train to Bandung', score: '31/35', notes: 'Strong speaking.' }]),
+        makeStudent('stu_dion',  'Dion',  'B1',  1, 16, [])
+      ],
+      customStories: [],
+      customListenStories: [],
+      deletedListenStories: {},
+      deletedReadStories: {},
+      questionOverrides: {},
+      deletedQuestions: {},
+      clearedSections: {},
+      customListening: [],
+      customReading: [],
+      customGrammar: [],
+      customWheel: [],
+      deletedWheelDefaults: [],
+      wheelCleared: false,
+      usedWheel: {},
+      customImages: {}
+    };
+
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return JSON.parse(JSON.stringify(defaultState));
+        const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+        if (!merged.customAudioMeta) merged.customAudioMeta = {};
+        if (!merged.customVocab) merged.customVocab = {};
+        if (typeof merged.hideListenScript !== 'boolean') merged.hideListenScript = false;
+        if (typeof merged.shuffleOptions !== 'boolean') merged.shuffleOptions = true;
+        if (!Array.isArray(merged.students)) {
+          merged.students = JSON.parse(JSON.stringify(defaultState.students));
+        } else {
+          merged.students = merged.students.map(s => {
+            if (!s || typeof s !== 'object') return null;
+            return Object.assign({
+              archived: false,
+              currentLevel: 'A1',
+              progressByLevel: emptyProgressByLevel(),
+              writingDrafts: {},
+              pacerDone: {}
+            }, s, { archived: typeof s.archived === 'boolean' ? s.archived : false });
+          }).filter(Boolean);
+        }
+        return merged;
+      } catch (e) { return JSON.parse(JSON.stringify(defaultState)); }
+    })();
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { toast('Storage full — export a JSON backup in Teacher Studio.'); }
+    }
+
+    function activeStudents() { return (state.students || []).filter(s => !s.archived); }
+    function archivedStudents() { return (state.students || []).filter(s => !!s.archived); }
+    function curStu() {
+      const act = activeStudents();
+      const found = act.find(s => s.id === state.activeStudentId);
+      if (found) return found;
+      if (act.length > 0) { state.activeStudentId = act[0].id; return act[0]; }
+      return makeStudent('stu_empty', 'No Active Student', 'A1', 1, 0, []);
+    }
+    function curProg(s = curStu(), lvl = (s && s.currentLevel) || 'A1') {
+      if (!s) return { meeting: 1, stars: 0, log: [] };
+      if (!s.progressByLevel) s.progressByLevel = emptyProgressByLevel();
+      if (!s.progressByLevel[lvl]) s.progressByLevel[lvl] = { meeting: 1, stars: 0, log: [] };
+      return s.progressByLevel[lvl];
+    }
+
+    /* Split any pasted script into clean sentence chunks for audio playback */
+    function splitIntoChunks(text) {
+      const clean = (text || '').trim();
+      if (!clean) return [];
+      const parts = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+      const chunks = [];
+      let buf = '';
+      parts.forEach(p => {
+        const s = p.trim();
+        if (!s) return;
+        if ((buf + ' ' + s).trim().length <= 165) {
+          buf = (buf + ' ' + s).trim();
+        } else {
+          if (buf) chunks.push(buf);
+          buf = s;
+        }
+      });
+      if (buf) chunks.push(buf);
+      return chunks.length ? chunks : [clean];
+    }
+
+    function sectionKey(sec, lvl, num) { return `${sec}_${lvl}_m${num}`; }
+
+    /* Deterministic per-question shuffle so options stay stable while rendering */
+    function hashStr(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+    function getOptionOrder(qk, len) {
+      const order = Array.from({ length: len }, (_, i) => i);
+      if (!state.shuffleOptions || len <= 1) return order;
+      let seed = hashStr(qk + '_s' + shuffleSeed);
+      for (let i = order.length - 1; i > 0; i--) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const j = seed % (i + 1);
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      return order;
+    }
+
+    function applyQuestionOverrides(sec, lvl, num, defaultList, customList) {
+      const sKey = sectionKey(sec, lvl, num);
+      const isCleared = !!(state.clearedSections && state.clearedSections[sKey]);
+      const delMap = state.deletedQuestions || {};
+      const ovMap = state.questionOverrides || {};
+      const combined = [];
+
+      if (!isCleared) {
+        defaultList.forEach(item => {
+          if (delMap[item.id]) return;
+          const ov = ovMap[item.id];
+          combined.push(ov ? Object.assign({}, item, ov) : item);
+        });
+      }
+      customList.forEach(item => {
+        if (delMap[item.id]) return;
+        const ov = ovMap[item.id];
+        combined.push(ov ? Object.assign({}, item, ov) : item);
+      });
+      return combined;
+    }
+
+    function getWheelPrompts() {
+      if (state.wheelCleared) return (state.customWheel || []).map((x, i) => ({ id: x.id || `cw_${i}`, text: x.text, isCustom: true }));
+      const delDefs = state.deletedWheelDefaults || [];
+      const list = [];
+      WHEEL_BASE.forEach((t, i) => {
+        const id = `wb_${i}`;
+        if (!delDefs.includes(id)) list.push({ id, text: t, isCustom: false });
+      });
+      (state.customWheel || []).forEach((x, i) => {
+        list.push({ id: x.id || `cw_${i}`, text: x.text, isCustom: true });
+      });
+      return list;
+    }
+
+    function getDefaultVocab(t) {
+      return [
+        { w: t.place, e: t.emo },
+        { w: t.obj, e: '🎒' },
+        { w: t.adj, e: '✨' },
+        { w: t.act.split(' ')[0], e: '🌟' },
+        { w: 'morning', e: '🌅' },
+        { w: 'together', e: '🤝' }
+      ];
+    }
+
+    function getMeetingData(lvl, num) {
+      const n = Math.max(1, Math.min(100, Number(num) || 1));
+      const t = THEMES[(n - 1) % THEMES.length];
+      const gIdx = (n - 1) % GRAMMAR_GUIDES.length;
+      const rKey = sectionKey('read', lvl, n);
+      const lKey = sectionKey('listen', lvl, n);
+      const vKey = `${lvl}_m${n}`;
+
+      const customRead = (state.customStories || []).find(x => x.level === lvl && Number(x.meeting) === n);
+      const customListen = (state.customListenStories || []).find(x => x.level === lvl && Number(x.meeting) === n);
+
+      const storyByLevel = {
+        PRE: `Look! ${t.emo} A ${t.adj} friend is at the ${t.place}. We see a ${t.obj}. We like ${t.act} together. Yay!`,
+        A1:  `Today we visit the ${t.place}. It is a very ${t.adj} day. Maya brings her ${t.obj} and enjoys ${t.act} with her brother.`,
+        A2:  `On Saturday morning, Maya and Leo walked to the ${t.place}. They carried a ${t.obj} because they planned on ${t.act}. Everyone felt ${t.adj} and smiled.`,
+        B1:  `When Maya arrived at the ${t.place}, she noticed how peaceful everything felt. Carrying a ${t.obj} reminded her of last year’s adventure of ${t.act}, making the afternoon unexpectedly ${t.adj}.`,
+        B2:  `Although the ${t.place} seemed ordinary at first glance, the small ${t.obj} transformed the entire visit. Through ${t.act}, Maya discovered that staying ${t.adj} often turns simple routines into memorable stories.`
+      };
+      const defaultStory = storyByLevel[lvl] || storyByLevel.A1;
+      const readRemoved = !!(state.deletedReadStories && state.deletedReadStories[rKey]);
+      const listenRemoved = !!(state.deletedListenStories && state.deletedListenStories[lKey]);
+
+      const story = readRemoved ? '' : (customRead ? customRead.text : defaultStory);
+      const listenTitle = customListen && customListen.title ? customListen.title : t.title;
+      const listenScript = listenRemoved ? '' : (customListen ? customListen.text : defaultStory);
+      const listenChunks = listenRemoved ? [] : (customListen
+        ? splitIntoChunks(customListen.text)
+        : [`Welcome to Meeting ${n}: ${t.title}.`, defaultStory, `Remember our key word: ${t.adj}. Try saying it clearly aloud.`]);
+
+      const vocab = (state.customVocab && Array.isArray(state.customVocab[vKey]))
+        ? state.customVocab[vKey]
+        : getDefaultVocab(t);
+
+      const defListen = Array.from({ length: 15 }, (_, i) => {
+        const idx = i + 1;
+        const q = idx % 3 === 1
+          ? `Listening Q${idx}: Where does the story happen?`
+          : idx % 3 === 2
+          ? `Listening Q${idx}: Which object is mentioned?`
+          : `Listening Q${idx}: Which word best describes the feeling?`;
+        const opts = idx % 3 === 1
+          ? [t.place, 'airport', 'museum']
+          : idx % 3 === 2
+          ? [t.obj, 'umbrella', 'bicycle']
+          : [t.adj, 'sleepy', 'angry'];
+        return { id: `def_l_${lvl}_m${n}_${idx}`, q, opts, ans: 0, isCustom: false };
+      });
+      const cusListen = (state.customListening || [])
+        .filter(x => x.level === lvl && Number(x.meeting) === n)
+        .map(x => ({ id: x.id, q: x.q, opts: [x.a, x.b, x.c].filter(Boolean), ans: 0, isCustom: true }));
+
+      const defRead = Array.from({ length: 10 }, (_, i) => {
+        const idx = i + 1;
+        return {
+          id: `def_r_${lvl}_m${n}_${idx}`,
+          q: `Reading Q${idx}: True or check — the story mentions "${idx % 2 === 0 ? t.obj : t.place}".`,
+          opts: ['Yes, that is in the story', 'No, it is not mentioned'],
+          ans: 0,
+          isCustom: false
+        };
+      });
+      const cusRead = (state.customReading || [])
+        .filter(x => x.level === lvl && Number(x.meeting) === n)
+        .map(x => ({ id: x.id, q: x.q, opts: [x.a, x.b, x.c].filter(Boolean), ans: 0, isCustom: true }));
+
+      const g = GRAMMAR_GUIDES[gIdx];
+      const defGram = Array.from({ length: 10 }, (_, i) => {
+        const idx = i + 1;
+        const templates = [
+          { q: `Choose the correct sentence (${g.name}):`, opts: [`She visits the ${t.place}.`, `She visit the ${t.place}.`, `She visiting the ${t.place}.`], ans: 0 },
+          { q: `Complete: "They ___ ${t.act} right now."`, opts: ['are', 'is', 'am'], ans: 0 },
+          { q: `Pick the best past form: "Yesterday we ___ to the ${t.place}."`, opts: ['went', 'goed', 'going'], ans: 0 },
+          { q: `Complete: "I ___ going to bring a ${t.obj}."`, opts: ['am', 'is', 'are'], ans: 0 },
+          { q: `Modal practice: "You ___ speak kindly."`, opts: ['should', 'shoulds', 'shoulding'], ans: 0 }
+        ];
+        const pick = templates[i % templates.length];
+        return { id: `def_g_${lvl}_m${n}_${idx}`, q: `Grammar Q${idx}: ${pick.q}`, opts: pick.opts, ans: pick.ans, isCustom: false };
+      });
+      const cusGram = (state.customGrammar || [])
+        .filter(x => x.level === lvl && Number(x.meeting) === n)
+        .map(x => ({ id: x.id, q: x.q, opts: [x.a, x.b, x.c].filter(Boolean), ans: 0, isCustom: true }));
+
+      return {
+        num: n,
+        title: t.title,
+        emo: t.emo,
+        story,
+        hasCustomRead: !!customRead,
+        readRemoved,
+        listenTitle,
+        listenScript,
+        listenChunks,
+        hasCustomListen: !!customListen,
+        listenRemoved,
+        vocab,
+        hasCustomVocab: !!(state.customVocab && Array.isArray(state.customVocab[vKey])),
+        gIdx,
+        listenQs: applyQuestionOverrides('listen', lvl, n, defListen, cusListen),
+        readQs: applyQuestionOverrides('read', lvl, n, defRead, cusRead),
+        gramQs: applyQuestionOverrides('grammar', lvl, n, defGram, cusGram)
+      };
+    }
+
+    function curMeeting() {
+      const s = curStu(), p = curProg(s, s.currentLevel);
+      return getMeetingData(s.currentLevel || 'A1', p.meeting || 1);
+    }
+
+    /* UI Helpers */
+    let toastTimer = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    /* Audio / Speech — iPad/iOS WebKit-safe */
+    let activeUtterance = null;
+    let cachedVoices = [];
+
+    function getSortedVoices() {
+      if (!('speechSynthesis' in window)) return [];
+      const raw = window.speechSynthesis.getVoices() || [];
+      if (raw.length) cachedVoices = raw.slice();
+      const list = raw.length ? raw.slice() : cachedVoices.slice();
+      return list.sort((a, b) => {
+        const aEn = /^en(-|_|$)/i.test(a.lang || '');
+        const bEn = /^en(-|_|$)/i.test(b.lang || '');
+        if (aEn && !bEn) return -1;
+        if (!aEn && bEn) return 1;
+        return (a.name || '').localeCompare(b.name || '');
+      });
+    }
+
+    function populateVoiceSelect() {
+      const sel = document.getElementById('voiceSelect');
+      if (!sel) return;
+      const voices = getSortedVoices();
+      const current = state.selectedVoice || '';
+      if (!voices.length) {
+        sel.innerHTML = `<option value="">System Default Voice (tap Refresh Voices)</option>`;
+        return;
+      }
+      sel.innerHTML = `<option value="">Default Natural Voice</option>` +
+        voices.map(v => {
+          const label = `${v.name} (${v.lang})`;
+          return `<option value="${esc(v.name)}" ${current === v.name ? 'selected' : ''}>${esc(label)}</option>`;
+        }).join('');
+    }
+
+    function refreshVoices(showToast = true) {
+      if (!('speechSynthesis' in window)) {
+        if (showToast) toast('Speech is not supported on this browser.');
+        return;
+      }
+      const voices = getSortedVoices();
+      populateVoiceSelect();
+      if (showToast) {
+        if (voices.length) toast(`Loaded ${voices.length} voices!`);
+        else toast('No extra voices reported yet — Default Voice is ready.');
+      }
+    }
+
+    function speak(text, rateOverride) {
+      if (!state.soundOn) { toast('Sound is turned off.'); return; }
+      const cleanText = String(text || '').trim();
+      if (!cleanText) { toast('No text to read.'); return; }
+      if (!('speechSynthesis' in window)) { toast('Speech not supported on this browser.'); return; }
+
+      try {
+        const synth = window.speechSynthesis;
+        // Must stay 100% synchronous inside the tap event for iPadOS / iOS WebKit
+        if (synth.paused) synth.resume();
+        if (synth.speaking || synth.pending) synth.cancel();
+
+        speechPaused = false;
+        updatePauseBtn();
+
+        const u = new SpeechSynthesisUtterance(cleanText);
+        activeUtterance = u;
+        u.rate = rateOverride || state.speechRate || 1.0;
+
+        // Always pull fresh live voice objects from the browser
+        const liveVoices = synth.getVoices() || [];
+        if (state.selectedVoice && liveVoices.length) {
+          const picked = liveVoices.find(x => x.name === state.selectedVoice);
+          if (picked) {
+            u.voice = picked;
+            u.lang = picked.lang || 'en-US';
+          } else {
+            u.lang = 'en-US';
+          }
+        } else {
+          u.lang = 'en-US';
+        }
+
+        u.onstart = () => {
+          speechPaused = false;
+          updatePauseBtn();
+        };
+        u.onend = () => {
+          speechPaused = false;
+          activeUtterance = null;
+          updatePauseBtn();
+        };
+        u.onerror = (ev) => {
+          speechPaused = false;
+          activeUtterance = null;
+          updatePauseBtn();
+          if (ev && ev.error && ev.error !== 'canceled' && ev.error !== 'interrupted') {
+            toast(`Audio error: ${ev.error}`);
+          }
+        };
+
+        synth.speak(u);
+        toast('Playing audio...');
+        setTimeout(populateVoiceSelect, 250);
+      } catch (e) {
+        toast('Could not play audio.');
+      }
+    }
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      if (!state.soundOn && 'speechSynthesis' in window) { window.speechSynthesis.cancel(); speechPaused = false; }
+      saveState(); syncHeader();
+    }
+    /* Pause / Resume Speech */
+    let speechPaused = false;
+    function togglePauseSpeech() {
+      if (!('speechSynthesis' in window)) return;
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+        speechPaused = false;
+        updatePauseBtn();
+      } else if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.pause();
+        speechPaused = true;
+        updatePauseBtn();
+      }
+    }
+    function stopSpeech() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      speechPaused = false;
+      updatePauseBtn();
+    }
+    function updatePauseBtn() {
+      const b = document.getElementById('btnPauseSpeech');
+      if (b) b.textContent = speechPaused ? '▶ Resume' : '⏸ Pause';
+    }
+    function playListenChunk() {
+      const m = curMeeting();
+      if (!m || !m.listenChunks || !m.listenChunks.length) return;
+      const idx = Math.min(listenChunk, m.listenChunks.length - 1);
+      speak(m.listenChunks[idx]);
+    }
+    function playListenFull() {
+      const m = curMeeting();
+      if (!m || !m.listenChunks || !m.listenChunks.length) return;
+      speak(m.listenChunks.join(' '));
+    }
+
+
+
+    /* Timer */
+    let timerSec = (state.timerLen || 90) * 60, timerInt = null;
+    function updateTimerUI() {
+      const m = Math.floor(timerSec / 60), s = timerSec % 60;
+      document.getElementById('timerDisplay').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      document.getElementById('btnTimerToggle').textContent = timerInt ? 'Pause' : 'Start';
+    }
+    function setTimerLen(len) {
+      state.timerLen = len;
+      if (timerInt) { clearInterval(timerInt); timerInt = null; }
+      timerSec = len * 60;
+      saveState(); syncHeader();
+    }
+    function toggleTimer() {
+      if (timerInt) {
+        clearInterval(timerInt); timerInt = null;
+      } else {
+        timerInt = setInterval(() => {
+          if (timerSec > 0) { timerSec--; updateTimerUI(); }
+          else { clearInterval(timerInt); timerInt = null; updateTimerUI(); openModal('timeUpModal'); }
+        }, 1000);
+      }
+      updateTimerUI();
+    }
+    function resetTimer() {
+      if (timerInt) { clearInterval(timerInt); timerInt = null; }
+      timerSec = (state.timerLen || 90) * 60;
+      updateTimerUI();
+    }
+
+    /* Navigation & State Actions */
+    function selectStudent(id) { state.activeStudentId = id; saveState(); syncHeader(); renderMain(); }
+    function switchLevel(lvl) {
+      const act = activeStudents();
+      if (!act.length) { toast('Add a student first.'); return; }
+      const s = curStu();
+      s.currentLevel = lvl;
+      curProg(s, lvl);
+      listenChunk = 0; quizMarks = {}; memCards = []; raceWord = '';
+      saveState(); syncHeader(); renderMain();
+    }
+    function switchTab(tab) { state.activeTab = tab; saveState(); syncHeader(); renderMain(); }
+    function jumpToMeeting(num) {
+      if (!activeStudents().length) return;
+      const s = curStu(), p = curProg(s, s.currentLevel);
+      p.meeting = Math.max(1, Math.min(100, num));
+      listenChunk = 0; raceWord = ''; memCards = []; quizMarks = {};
+      saveState(); syncHeader(); renderMain();
+    }
+    function stepMeeting(delta) { jumpToMeeting((curProg().meeting || 1) + delta); }
+    function addStars(n = 1) {
+      if (!activeStudents().length) return;
+      const p = curProg(); p.stars = (p.stars || 0) + n; saveState(); syncHeader();
+    }
+    function logMeetingScore(scoreText, noteText) {
+      if (!activeStudents().length) return;
+      const p = curProg(), m = curMeeting();
+      p.log.push({ date: new Date().toISOString().slice(0,10), meeting: m.num, theme: m.title, score: scoreText, notes: noteText });
+      saveState();
+    }
+    function togglePacer(bid) {
+      if (!activeStudents().length) return;
+      const s = curStu(), lvl = s.currentLevel, m = curMeeting();
+      const pKey = `${s.id}_${lvl}_m${m.num}`;
+      if (!s.pacerDone) s.pacerDone = {};
+      if (!s.pacerDone[pKey]) s.pacerDone[pKey] = {};
+      s.pacerDone[pKey][bid] = !s.pacerDone[pKey][bid];
+      saveState(); syncHeader();
+    }
+    function toggleTeacherBtns() {
+      state.showTeacherBtns = !state.showTeacherBtns;
+      saveState(); renderMain();
+    }
+    function toggleHideScript() {
+      state.hideListenScript = !state.hideListenScript;
+      saveState(); renderMain();
+    }
+    function toggleShuffleOptions() {
+      state.shuffleOptions = !state.shuffleOptions;
+      saveState(); renderMain();
+      toast(state.shuffleOptions ? 'Options shuffled!' : 'Original option order restored.');
+    }
+    function reshuffleOptions() {
+      shuffleSeed = Math.floor(Math.random() * 100000);
+      quizMarks = {};
+      renderMain();
+      toast('Options re-shuffled!');
+    }
+
+    function syncHeader() {
+      const act = activeStudents();
+      const s = curStu(), lvl = s.currentLevel || 'A1', p = curProg(s, lvl), m = curMeeting();
+      const stuSel = document.getElementById('stuSelect');
+      if (act.length) {
+        stuSel.innerHTML = act.map(st => {
+          const sp = curProg(st, st.currentLevel);
+          return `<option value="${st.id}" ${st.id===s.id?'selected':''}>${esc(st.name)} [${LEVEL_META[st.currentLevel].short}] • M${sp.meeting} • ⭐${sp.stars}</option>`;
+        }).join('');
+        stuSel.disabled = false;
+      } else {
+        stuSel.innerHTML = `<option value="">No active students</option>`;
+        stuSel.disabled = true;
+      }
+      document.getElementById('meetingPill').textContent = `${LEVEL_META[lvl].short} • Meeting ${m.num} of 100`;
+      document.getElementById('meetingThemeLabel').textContent = `${m.emo} ${m.title} — ${GRAMMAR_GUIDES[m.gIdx].name}`;
+      document.getElementById('jumpMeetingSelect').innerHTML = Array.from({length:100}, (_,i)=>i+1).map(n => {
+        const md = getMeetingData(lvl, n);
+        return `<option value="${n}" ${n===m.num?'selected':''}>M${n} — ${esc(md.title)}</option>`;
+      }).join('');
+      document.getElementById('btn60').classList.toggle('active', state.timerLen === 60);
+      document.getElementById('btn90').classList.toggle('active', state.timerLen === 90);
+      document.getElementById('btnSound').textContent = state.soundOn ? '🔊 Sound: On' : '🔇 Sound: Off';
+      document.querySelectorAll('.level-btn').forEach(b => b.classList.toggle('active', b.dataset.level === lvl));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.activeTab));
+
+      const pKey = `${s.id}_${lvl}_m${m.num}`;
+      const doneMap = (s.pacerDone && s.pacerDone[pKey]) || {};
+      document.getElementById('pacerRow').innerHTML = `<span class="muted"><strong>7-Block Pacer:</strong></span>` +
+        PACER_BLOCKS.map(b => {
+          const mins = state.timerLen === 60 ? b.m60 : b.m90;
+          return `<button class="pacer-chip ${doneMap[b.id]?'done':''}" onclick="togglePacer('${b.id}')">${doneMap[b.id]?'✅':'○'} ${b.label} (${mins}m)</button>`;
+        }).join('');
+      updateTimerUI();
+    }
+
+    /* Student Management */
+    function addStudent() {
+      const name = document.getElementById('newStuName').value.trim();
+      const lvl = document.getElementById('newStuLevel').value;
+      const note = document.getElementById('newStuNote').value.trim();
+      if (!name) { toast('Please enter a student name.'); return; }
+      const id = 'stu_' + Date.now();
+      state.students.push(makeStudent(id, name, lvl, 1, 0, note ? [{ date: new Date().toISOString().slice(0,10), meeting: 1, theme: 'Welcome', score: '—', notes: note }] : []));
+      state.activeStudentId = id; saveState(); closeModal('addStudentModal');
+      document.getElementById('newStuName').value = ''; document.getElementById('newStuNote').value = '';
+      syncHeader(); renderMain(); toast(`Added ${name}!`);
+    }
+    function openEditStudent(id, e) {
+      if (e) e.stopPropagation();
+      const st = state.students.find(x => x.id === id);
+      if (!st) return;
+      document.getElementById('editStuId').value = st.id;
+      document.getElementById('editStuName').value = st.name;
+      document.getElementById('editStuLevel').value = st.currentLevel;
+      openModal('editStudentModal');
+    }
+    function saveEditStudent() {
+      const id = document.getElementById('editStuId').value;
+      const name = document.getElementById('editStuName').value.trim();
+      const lvl = document.getElementById('editStuLevel').value;
+      if (!name) { toast('Student name cannot be empty.'); return; }
+      const st = state.students.find(x => x.id === id);
+      if (!st) return;
+      st.name = name; st.currentLevel = lvl; curProg(st, lvl);
+      saveState(); closeModal('editStudentModal'); syncHeader(); renderMain();
+      toast(`Updated ${name}!`);
+    }
+    function toggleArchiveStudent(id, e) {
+      if (e) e.stopPropagation();
+      const st = state.students.find(x => x.id === id);
+      if (!st) return;
+      st.archived = !st.archived;
+      if (st.archived && state.activeStudentId === st.id) {
+        const nextAct = activeStudents()[0];
+        state.activeStudentId = nextAct ? nextAct.id : '';
+      } else if (!st.archived && !activeStudents().some(x => x.id === state.activeStudentId)) {
+        state.activeStudentId = st.id;
+      }
+      saveState(); syncHeader(); renderMain();
+      toast(st.archived ? `Archived ${st.name}.` : `Restored ${st.name}!`);
+    }
+    function openDeleteStudent(id, e) {
+      if (e) e.stopPropagation();
+      const st = state.students.find(x => x.id === id);
+      if (!st) return;
+      document.getElementById('deleteStuId').value = st.id;
+      document.getElementById('deleteStuMsg').textContent = `Delete ${st.name} permanently? Their progress and logs will be removed.`;
+      openModal('deleteStudentModal');
+    }
+    function archiveInsteadOfDelete() {
+      const id = document.getElementById('deleteStuId').value;
+      const st = state.students.find(x => x.id === id);
+      closeModal('deleteStudentModal');
+      if (st && !st.archived) toggleArchiveStudent(id);
+    }
+    function confirmDeleteStudent() {
+      const id = document.getElementById('deleteStuId').value;
+      const idx = state.students.findIndex(x => x.id === id);
+      if (idx === -1) { closeModal('deleteStudentModal'); return; }
+      const name = state.students[idx].name;
+      state.students.splice(idx, 1);
+      if (state.activeStudentId === id) {
+        const nextAct = activeStudents()[0];
+        state.activeStudentId = nextAct ? nextAct.id : '';
+      }
+      saveState(); closeModal('deleteStudentModal'); syncHeader(); renderMain();
+      toast(`Deleted ${name} permanently.`);
+    }
+    function toggleShowArchived() { state.showArchived = !state.showArchived; saveState(); renderMain(); }
+
+    /* =====================================================================
+       VOCABULARY EDITOR LOGIC
+       ===================================================================== */
+    function openVocabModal() {
+      renderVocabModalList();
+      openModal('vocabModal');
+    }
+    function renderVocabModalList() {
+      const m = curMeeting();
+      const box = document.getElementById('vocabModalList');
+      if (!box) return;
+      if (!m.vocab.length) {
+        box.innerHTML = `<div class="muted" style="text-align:center;padding:10px;">No vocabulary words yet. Add one below!</div>`;
+        return;
+      }
+      box.innerHTML = m.vocab.map((v, i) => `
+        <div class="row between" style="padding:7px 10px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg-paper);">
+          <div class="row" style="gap:8px;flex:1;">
+            <span style="font-size:1.25rem;">${esc(v.e)}</span>
+            <input type="text" class="field" style="min-height:34px;padding:4px 8px;flex:1;" value="${esc(v.w)}" onchange="updateVocabWord(${i}, this.value)" />
+          </div>
+          <button class="mini-btn del" onclick="deleteVocabWord(${i})">🗑️</button>
+        </div>
+      `).join('');
+    }
+    function ensureCustomVocabKey() {
+      const s = curStu(), lvl = s.currentLevel || 'A1', m = curMeeting();
+      const vKey = `${lvl}_m${m.num}`;
+      if (!state.customVocab) state.customVocab = {};
+      if (!Array.isArray(state.customVocab[vKey])) {
+        state.customVocab[vKey] = m.vocab.map(x => ({ w: x.w, e: x.e }));
+      }
+      return vKey;
+    }
+    function addVocabWord() {
+      const w = (document.getElementById('newVocabWord').value || '').trim();
+      const e = (document.getElementById('newVocabEmoji').value || '🌟').trim() || '🌟';
+      if (!w) { toast('Please type a word.'); return; }
+      const vKey = ensureCustomVocabKey();
+      state.customVocab[vKey].push({ w, e });
+      document.getElementById('newVocabWord').value = '';
+      document.getElementById('newVocabEmoji').value = '';
+      memCards = []; raceWord = '';
+      saveState(); renderVocabModalList(); renderMain(); toast(`Added "${w}"!`);
+    }
+    function updateVocabWord(idx, newWord) {
+      const val = (newWord || '').trim();
+      if (!val) return;
+      const vKey = ensureCustomVocabKey();
+      if (state.customVocab[vKey][idx]) state.customVocab[vKey][idx].w = val;
+      memCards = []; raceWord = '';
+      saveState(); renderMain();
+    }
+    function deleteVocabWord(idx) {
+      const vKey = ensureCustomVocabKey();
+      state.customVocab[vKey].splice(idx, 1);
+      memCards = []; raceWord = '';
+      saveState(); renderVocabModalList(); renderMain(); toast('Word removed.');
+    }
+    function resetMeetingVocab() {
+      const s = curStu(), lvl = s.currentLevel || 'A1', m = curMeeting();
+      const vKey = `${lvl}_m${m.num}`;
+      if (state.customVocab) delete state.customVocab[vKey];
+      memCards = []; raceWord = '';
+      saveState(); renderVocabModalList(); renderMain(); toast('Vocabulary reset to default!');
+    }
+
+    /* =====================================================================
+       UNIVERSAL QUESTION & STORY CRUD CONTROLS (ALL SECTIONS)
+       ===================================================================== */
+    function openAddQuestionModal(sec) {
+      document.getElementById('qmSection').value = sec;
+      document.getElementById('qmId').value = '';
+      document.getElementById('qModalTitle').textContent = `+ Add ${sec.charAt(0).toUpperCase() + sec.slice(1)} Question`;
+      document.getElementById('qmText').value = '';
+      document.getElementById('qmOptA').value = '';
+      document.getElementById('qmOptB').value = '';
+      document.getElementById('qmOptC').value = '';
+      openModal('questionModal');
+    }
+
+    function openEditQuestionModal(sec, id) {
+      const m = curMeeting();
+      const list = sec === 'listen' ? m.listenQs : (sec === 'read' ? m.readQs : m.gramQs);
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('qmSection').value = sec;
+      document.getElementById('qmId').value = id;
+      document.getElementById('qModalTitle').textContent = `✏️ Edit ${sec.charAt(0).toUpperCase() + sec.slice(1)} Question`;
+      document.getElementById('qmText').value = item.q;
+      document.getElementById('qmOptA').value = item.opts[0] || '';
+      document.getElementById('qmOptB').value = item.opts[1] || '';
+      document.getElementById('qmOptC').value = item.opts[2] || '';
+      openModal('questionModal');
+    }
+
+    function saveQuestionModal() {
+      const sec = document.getElementById('qmSection').value;
+      const id = document.getElementById('qmId').value;
+      const q = document.getElementById('qmText').value.trim();
+      const a = document.getElementById('qmOptA').value.trim();
+      const b = document.getElementById('qmOptB').value.trim();
+      const c = document.getElementById('qmOptC').value.trim();
+      if (!q || !a || !b) { toast('Please fill question text and at least 2 options.'); return; }
+      const opts = [a, b].concat(c ? [c] : []);
+      const s = curStu(), lvl = s.currentLevel || 'A1', num = curMeeting().num;
+
+      if (id) {
+        if (!state.questionOverrides) state.questionOverrides = {};
+        state.questionOverrides[id] = { q, opts, ans: 0 };
+        toast('Question updated!');
+      } else {
+        const newId = `cus_${sec}_${Date.now()}`;
+        const entry = { id: newId, level: lvl, meeting: num, q, a, b, c };
+        if (sec === 'listen') state.customListening.push(entry);
+        else if (sec === 'read') state.customReading.push(entry);
+        else state.customGrammar.push(entry);
+        toast('Question added!');
+      }
+      saveState(); closeModal('questionModal'); renderMain();
+    }
+
+    function deleteQuestionById(id) {
+      if (!state.deletedQuestions) state.deletedQuestions = {};
+      state.deletedQuestions[id] = true;
+      saveState(); renderMain(); toast('Question deleted.');
+    }
+
+    function clearSectionQuestions(sec) {
+      const s = curStu(), lvl = s.currentLevel || 'A1', num = curMeeting().num;
+      const sKey = sectionKey(sec, lvl, num);
+      if (!state.clearedSections) state.clearedSections = {};
+      state.clearedSections[sKey] = true;
+      if (sec === 'listen') state.customListening = (state.customListening || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
+      else if (sec === 'read') state.customReading = (state.customReading || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
+      else state.customGrammar = (state.customGrammar || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
+      saveState(); renderMain(); toast(`Cleared all ${sec} questions for M${num}.`);
+    }
+
+    function resetSectionQuestions(sec) {
+      const s = curStu(), lvl = s.currentLevel || 'A1', num = curMeeting().num;
+      const sKey = sectionKey(sec, lvl, num);
+      if (state.clearedSections) delete state.clearedSections[sKey];
+      const prefix = `def_${sec === 'listen' ? 'l' : (sec === 'read' ? 'r' : 'g')}_${lvl}_m${num}_`;
+      if (state.deletedQuestions) {
+        Object.keys(state.deletedQuestions).forEach(k => { if (k.startsWith(prefix)) delete state.deletedQuestions[k]; });
+      }
+      if (state.questionOverrides) {
+        Object.keys(state.questionOverrides).forEach(k => { if (k.startsWith(prefix)) delete state.questionOverrides[k]; });
+      }
+      saveState(); renderMain(); toast(`Reset ${sec} questions to default!`);
+    }
+
+    /* Story Remove / Reset Helpers */
+    function removeListenStory(lvl, num) {
+      const lKey = sectionKey('listen', lvl, num);
+      state.customListenStories = (state.customListenStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
+      if (!state.deletedListenStories) state.deletedListenStories = {};
+      state.deletedListenStories[lKey] = true;
+      listenChunk = 0;
+      saveState(); renderMain(); toast('Listening story removed.');
+    }
+    function resetListenStory(lvl, num) {
+      const lKey = sectionKey('listen', lvl, num);
+      state.customListenStories = (state.customListenStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
+      if (state.deletedListenStories) delete state.deletedListenStories[lKey];
+      listenChunk = 0;
+      saveState(); renderMain(); toast('Reset to default listening story!');
+    }
+    function removeReadStory(lvl, num) {
+      const rKey = sectionKey('read', lvl, num);
+      state.customStories = (state.customStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
+      if (!state.deletedReadStories) state.deletedReadStories = {};
+      state.deletedReadStories[rKey] = true;
+      saveState(); renderMain(); toast('Reading story removed.');
+    }
+    function resetReadStory(lvl, num) {
+      const rKey = sectionKey('read', lvl, num);
+      state.customStories = (state.customStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
+      if (state.deletedReadStories) delete state.deletedReadStories[rKey];
+      saveState(); renderMain(); toast('Reset to default reading story!');
+    }
+
+    /* MP3 Upload / Remove for Listening */
+    async function handleAudioUpload(evt, key) {
+      const file = evt.target.files && evt.target.files[0];
+      if (!file) return;
+      const ok = await saveAudioBlob(key, file);
+      if (!ok) { toast('Could not store audio file on this browser.'); return; }
+      if (!state.customAudioMeta) state.customAudioMeta = {};
+      state.customAudioMeta[key] = { name: file.name, size: file.size };
+      if (currentAudioURL && currentAudioKey === key) { URL.revokeObjectURL(currentAudioURL); currentAudioURL = null; }
+      saveState();
+      renderMain();
+      toast(`Uploaded ${file.name}!`);
+    }
+    async function removeUploadedAudio(key) {
+      await deleteAudioBlob(key);
+      if (state.customAudioMeta) delete state.customAudioMeta[key];
+      if (currentAudioURL && currentAudioKey === key) { URL.revokeObjectURL(currentAudioURL); currentAudioURL = null; currentAudioKey = null; }
+      saveState();
+      renderMain();
+      toast('Uploaded audio removed.');
+    }
+    async function loadAudioIntoPlayer(key) {
+      const el = document.getElementById('customAudioPlayer');
+      if (!el) return;
+      if (currentAudioKey !== key || !currentAudioURL) {
+        const blob = await getAudioBlob(key);
+        if (!blob) return;
+        if (currentAudioURL) URL.revokeObjectURL(currentAudioURL);
+        currentAudioURL = URL.createObjectURL(blob);
+        currentAudioKey = key;
+      }
+      el.src = currentAudioURL;
+      el.playbackRate = state.speechRate || 1.0;
+    }
+
+    /* Wheel Prompt Controls */
+    function deleteWheelPrompt(id) {
+      if (id.startsWith('wb_')) {
+        if (!state.deletedWheelDefaults) state.deletedWheelDefaults = [];
+        if (!state.deletedWheelDefaults.includes(id)) state.deletedWheelDefaults.push(id);
+      } else {
+        state.customWheel = (state.customWheel || []).filter((x, i) => (x.id || `cw_${i}`) !== id);
+      }
+      saveState(); renderMain(); toast('Prompt removed.');
+    }
+    function clearAllWheelPrompts() {
+      state.wheelCleared = true;
+      state.customWheel = [];
+      saveState(); renderMain(); toast('All wheel prompts cleared.');
+    }
+    function resetWheelPrompts() {
+      state.wheelCleared = false;
+      state.deletedWheelDefaults = [];
+      saveState(); renderMain(); toast('Wheel prompts reset to default!');
+    }
+
+    /* Local UI States */
+    let listenChunk = 0, quizMarks = {}, wheelRot = 0, wheelPrompt = WHEEL_BASE[0], shuffleSeed = 1;
+    let gameMode = 'memory', memCards = [], memOpen = [], boardPos = 1, raceWord = '', studioSection = 'students';
+
+    function renderMain() {
+      const main = document.getElementById('mainArea');
+      const s = curStu(), lvl = s.currentLevel || 'A1', m = curMeeting();
+      if (state.activeTab === 'progress') renderProgress(main, s, m, lvl);
+      else if (state.activeTab === 'listening') renderListening(main, m, lvl);
+      else if (state.activeTab === 'reading') renderReading(main, s, m, lvl);
+      else if (state.activeTab === 'grammar') renderGrammar(main, m);
+      else if (state.activeTab === 'speaking') renderSpeaking(main);
+      else if (state.activeTab === 'games') renderGames(main, m);
+      else if (state.activeTab === 'studio') renderStudio(main, m, lvl);
+      else if (state.activeTab === 'print') renderPrint(main, s, m, lvl);
+    }
+
+    function renderProgress(main, s, m, lvl) {
+      const act = activeStudents(), arch = archivedStudents();
+      const visibleList = state.showArchived ? state.students : act;
+      const p = curProg(s, lvl), nextM = getMeetingData(lvl, Math.min(100, m.num + 1));
+
+      if (!act.length && !state.showArchived) {
+        main.innerHTML = `
+          <div class="section-head">
+            <h2>📊 Progress &amp; Students</h2>
+            <div class="row">
+              ${arch.length ? `<button class="pill sage" onclick="toggleShowArchived()">📦 Show Archived (${arch.length})</button>` : ''}
+              <button class="pill forest" onclick="openModal('addStudentModal')">+ Add Student</button>
+            </div>
+          </div>
+          <div class="sub gold" style="text-align:center;padding:34px 18px;">
+            <div style="font-size:2.8rem;margin-bottom:8px;">🌱</div>
+            <h3 style="margin:0 0 6px;font-family:var(--font-serif);">No Active Students Yet</h3>
+            <p class="muted" style="margin:0 0 16px;">Add a student to start tracking meetings, stars, and worksheets.</p>
+            <div class="row" style="justify-content:center;">
+              <button class="pill forest" onclick="openModal('addStudentModal')">+ Add Student</button>
+              ${arch.length ? `<button class="pill sage" onclick="toggleShowArchived()">📦 Show Archived (${arch.length})</button>` : ''}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>📊 Progress — ${act.length ? `${esc(s.name)} (${LEVEL_META[lvl].label})` : 'All Archived Students'}</h2>
+          <div class="row">
+            <button class="pill ${state.showArchived?'active':'sage'}" onclick="toggleShowArchived()">📦 Show Archived (${arch.length})</button>
+            <button class="pill forest" onclick="openModal('addStudentModal')">+ Add Student</button>
+            ${act.length ? `<button class="pill gold-solid" onclick="addStars(1);renderMain();toast('+1 Star for ${esc(s.name)}!')">+1 Star</button>` : ''}
+          </div>
+        </div>
+        <div class="grid-4" style="margin-bottom:14px;">
+          ${visibleList.map(st => {
+            const sp = curProg(st, st.currentLevel);
+            const isActiveCard = !st.archived && st.id === s.id;
+            return `
+              <div class="stu-card ${isActiveCard?'active':''} ${st.archived?'archived':''}" onclick="${st.archived ? '' : `state.activeStudentId='${st.id}';listenChunk=0;memCards=[];raceWord='';saveState();syncHeader();renderMain();`}">
+                <div class="row between" style="gap:4px;">
+                  <strong style="font-family:var(--font-serif);font-size:1.05rem;">${esc(st.name)}</strong>
+                  ${st.archived ? `<span class="status-badge archived">Archived</span>` : ''}
+                </div>
+                <span class="muted">${LEVEL_META[st.currentLevel].label}</span>
+                <span style="font-weight:800;color:var(--forest);">M${sp.meeting}/100 • ⭐ ${sp.stars}</span>
+                <div class="row" style="gap:4px;margin-top:6px;">
+                  <button class="mini-btn edit" onclick="openEditStudent('${st.id}', event)">✏️ Edit</button>
+                  <button class="mini-btn arch" onclick="toggleArchiveStudent('${st.id}', event)">${st.archived ? '♻️ Restore' : '📦 Archive'}</button>
+                  <button class="mini-btn del" onclick="openDeleteStudent('${st.id}', event)">🗑️</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        ${act.length ? `
+          <div class="grid-2">
+            <div class="sub sage"><strong>Current (${LEVEL_META[lvl].short}):</strong> Meeting ${m.num} — ${m.emo} ${esc(m.title)}<br/><span class="muted">Grammar: ${GRAMMAR_GUIDES[m.gIdx].name}</span></div>
+            <div class="sub gold"><strong>Next Up (${LEVEL_META[lvl].short}):</strong> Meeting ${nextM.num} — ${nextM.emo} ${esc(nextM.title)}<br/><span class="muted">Grammar: ${GRAMMAR_GUIDES[nextM.gIdx].name}</span></div>
+          </div>
+          <h3 style="margin:12px 0 8px;font-family:var(--font-serif);">Meeting History Log — ${esc(s.name)} (${LEVEL_META[lvl].label})</h3>
+          <div style="overflow-x:auto;">
+            <table class="tbl">
+              <thead><tr><th>Date</th><th>Meeting</th><th>Theme</th><th>Score</th><th>Notes</th></tr></thead>
+              <tbody>
+                ${p.log.length ? p.log.slice().reverse().map(x => `
+                  <tr><td>${x.date}</td><td><strong>M${x.meeting}</strong></td><td>${esc(x.theme)}</td><td>${esc(x.score||'—')}</td><td class="muted">${esc(x.notes||'—')}</td></tr>
+                `).join('') : `<tr><td colspan="5" class="muted">No meetings logged yet for ${LEVEL_META[lvl].label}.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderQuestionToolbar(sec, count) {
+      return `
+        <div class="q-toolbar">
+          <div class="row">
+            <strong>Questions (${count})</strong>
+            <button class="mini-btn" onclick="toggleTeacherBtns()">${state.showTeacherBtns ? '👁 Hide Edit/Del' : '🛠️ Show Edit/Del'}</button>
+            <button class="mini-btn ${state.shuffleOptions?'edit':''}" onclick="toggleShuffleOptions()">🔀 Shuffle: ${state.shuffleOptions ? 'On' : 'Off'}</button>
+            ${state.shuffleOptions ? `<button class="mini-btn" onclick="reshuffleOptions()">↻ Re-shuffle</button>` : ''}
+          </div>
+          <div class="row">
+            <button class="mini-btn edit" onclick="openAddQuestionModal('${sec}')">+ Add Q</button>
+            <button class="mini-btn del" onclick="clearSectionQuestions('${sec}')">🗑️ Clear All</button>
+            <button class="mini-btn arch" onclick="resetSectionQuestions('${sec}')">↺ Reset Default</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderListening(main, m, lvl) {
+      const voices = ('speechSynthesis' in window) ? window.speechSynthesis.getVoices() : [];
+      if (listenChunk >= m.listenChunks.length) listenChunk = 0;
+      const aKey = `${lvl}_m${m.num}`;
+      const audioMeta = state.customAudioMeta && state.customAudioMeta[aKey];
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>🎧 Listening — ${m.emo} ${esc(m.listenTitle)}</h2>
+          <div class="row">
+            <button class="pill ${state.speechRate===0.5?'active':''}" onclick="state.speechRate=0.5;saveState();renderMain()">0.5x</button>
+            <button class="pill ${state.speechRate===0.75?'active':''}" onclick="state.speechRate=0.75;saveState();renderMain()">0.75x</button>
+            <button class="pill ${state.speechRate===1.0?'active':''}" onclick="state.speechRate=1.0;saveState();renderMain()">1.0x</button>
+          </div>
+        </div>
+
+        ${audioMeta ? `
+          <div class="sub gold" style="margin-bottom:12px;">
+            <audio id="customAudioPlayer" controls style="width:100%;height:40px;"></audio>
+          </div>
+        ` : ''}
+
+        ${m.listenRemoved ? '' : `
+          <div class="sub sage">
+            <div class="row between" style="margin-bottom:${state.hideListenScript ? '0' : '8px'};">
+              <strong>Audio Chunk ${listenChunk+1} of ${m.listenChunks.length}</strong>
+              <div class="row">
+                <button class="mini-btn ${state.hideListenScript?'arch':'edit'}" onclick="toggleHideScript()">${state.hideListenScript ? '👁 Show Script' : '🙈 Hide Script'}</button>
+                <button class="pill" onclick="listenChunk=Math.max(0,listenChunk-1);renderMain()">←</button>
+                <button class="pill forest" onclick="playListenChunk()">▶ Play Chunk</button>
+                <button class="pill gold" onclick="playListenFull()">▶ Play Full</button>
+                <button class="pill sage" id="btnPauseSpeech" onclick="togglePauseSpeech()">${speechPaused ? '▶ Resume' : '⏸ Pause'}</button>
+                <button class="pill" onclick="stopSpeech()">⏹ Stop</button>
+                <button class="pill" onclick="listenChunk=Math.min(${m.listenChunks.length-1},listenChunk+1);renderMain()">→</button>
+              </div>
+            </div>
+            ${state.hideListenScript ? '' : `<div id="listenText" style="font-family:var(--font-serif);font-size:1.08rem;">${esc(m.listenChunks[listenChunk])}</div>`}
+            <div class="row" style="margin-top:10px;align-items:center;">
+              <strong class="muted" style="font-size:0.85rem;">🎙️ Voice:</strong>
+              <select id="voiceSelect" class="field" style="width:auto;min-width:210px;max-width:320px;" onchange="state.selectedVoice=this.value;saveState();toast(this.value ? 'Voice: ' + this.value : 'Using Default Voice');"></select>
+              <button class="mini-btn edit" onclick="refreshVoices(true)">🔄 Refresh Voices</button>
+              <button class="mini-btn" onclick="speak('Hello! Your audio is working.')">🔊 Test</button>
+            </div>
+          </div>
+        `}
+
+        <div style="margin:12px 0 8px;"><strong>Questions (${m.listenQs.length})</strong></div>
+        ${renderQuizList('listen', m.listenQs)}
+        <div class="row" style="justify-content:flex-end;margin-top:12px;">
+          <button class="pill forest" onclick="logMeetingScore('Listening Complete','Finished audio quiz');addStars(1);toast('Logged! +1 Star!');">✅ Finish Listening (+1 Star)</button>
+        </div>
+      `;
+      populateVoiceSelect();
+      if (audioMeta) loadAudioIntoPlayer(aKey);
+    }
+
+    function handleImageUpload(evt, key) {
+      const file = evt.target.files && evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (!state.customImages) state.customImages = {};
+        state.customImages[key] = reader.result;
+        saveState(); renderMain(); toast('Image added to story!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderReading(main, s, m, lvl) {
+      const imgKey = `${lvl}_m${m.num}`;
+      const customImg = state.customImages && state.customImages[imgKey];
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>📖 Reading — ${m.emo} ${esc(m.title)}</h2>
+          <div class="row">
+            ${!m.readRemoved ? `<button class="pill sage" onclick="speak(document.getElementById('storyBody').textContent)">🔊 Read Story</button>` : ''}
+          </div>
+        </div>
+
+        ${m.readRemoved ? '' : `
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div>
+              ${customImg
+                ? `<img src="${customImg}" alt="Story illustration" style="width:100%;max-height:220px;object-fit:cover;border-radius:16px;border:1.5px solid var(--border);" />`
+                : `<div class="story-emo">${m.emo}<div class="muted" style="font-size:0.9rem;margin-top:6px;">${esc(m.title)}</div></div>`
+              }
+            </div>
+            <div class="story-box" id="storyBody">${esc(m.story)}</div>
+          </div>
+        `}
+
+        <div class="row" style="gap:6px;margin-bottom:14px;">
+          <strong class="muted">Vocabulary:</strong>
+          ${m.vocab.map(v => `<button class="vocab-chip" onclick="speak('${esc(v.w)}')">${esc(v.e)} ${esc(v.w)}</button>`).join('')}
+        </div>
+
+        <div style="margin:12px 0 8px;"><strong>Questions (${m.readQs.length})</strong></div>
+        ${renderQuizList('read', m.readQs)}
+        <div class="sub" style="margin-top:14px;">
+          <strong>✍️ Writing Scratchpad (saved automatically)</strong>
+          <textarea class="field" rows="3" style="margin-top:6px;" placeholder="Write 2–3 sentences about this story..." oninput="saveDraft('${s.id}_${lvl}_m${m.num}', this.value)">${esc((s.writingDrafts && s.writingDrafts[`${s.id}_${lvl}_m${m.num}`]) || '')}</textarea>
+        </div>
+      `;
+    }
+
+    function saveDraft(key, val) {
+      const s = curStu();
+      if (!s.writingDrafts) s.writingDrafts = {};
+      s.writingDrafts[key] = val;
+      saveState();
+    }
+
+    function renderGrammar(main, m) {
+      const g = GRAMMAR_GUIDES[m.gIdx];
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>🧩 Grammar — ${g.name}</h2>
+          <button class="pill sage" onclick="speak('${g.name}. ${g.tip}')">🔊 Read Tip</button>
+        </div>
+        <div class="sub gold">
+          <strong>Formula &amp; Quick Tip:</strong> ${g.tip}
+          <div class="formula-box">
+            <div class="f-chip f-pos"><strong>(+) Positive:</strong><br/>${g.pos}</div>
+            <div class="f-chip f-neg"><strong>(−) Negative:</strong><br/>${g.neg}</div>
+            <div class="f-chip f-que"><strong>(?) Question:</strong><br/>${g.que}</div>
+          </div>
+        </div>
+        <div style="margin:12px 0 8px;"><strong>Questions (${m.gramQs.length})</strong></div>
+        ${renderQuizList('grammar', m.gramQs)}
+      `;
+    }
+
+    function renderQuizList(sec, qs) {
+      if (!qs.length) {
+        return `<div class="sub" style="text-align:center;color:var(--muted);">No questions here yet. Tap <strong>+ Add Q</strong> to create one or <strong>↺ Reset Default</strong> to restore them.</div>`;
+      }
+      return qs.map((item) => {
+        const qk = `${sec}_${item.id}`;
+        const picked = quizMarks[qk];
+        const order = getOptionOrder(qk, item.opts.length);
+        return `
+          <div class="q-card">
+            <div class="q-head">
+              <div style="font-weight:700;color:var(--forest);">${esc(item.q)} ${item.isCustom ? '<span class="status-badge active" style="font-size:0.68rem;">Custom</span>' : ''}</div>
+
+            </div>
+            <div class="opt-grid">
+              ${order.map((origIdx) => {
+                const opt = item.opts[origIdx];
+                let cls = 'opt-btn';
+                if (picked !== undefined) {
+                  if (origIdx === item.ans) cls += ' correct';
+                  else if (origIdx === picked) cls += ' wrong';
+                }
+                return `<button class="${cls}" onclick="answerQuiz('${qk}', ${origIdx}, ${item.ans})">${esc(opt)}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function answerQuiz(qk, oi, ans) {
+      quizMarks[qk] = oi;
+      if (oi === ans) toast('Correct! Nice work!');
+      else toast('Try checking the green answer!');
+      renderMain();
+    }
+
+    function renderSpeaking(main) {
+      const pool = getWheelPrompts();
+      const shownPrompt = pool.some(p => p.text === wheelPrompt) ? wheelPrompt : (pool[0] ? pool[0].text : 'No prompts yet.');
+      wheelPrompt = shownPrompt;
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>🎡 Speaking Wheel</h2>
+          <div class="row">
+            <button class="pill forest" onclick="spinWheel()" ${!pool.length?'disabled':''}>Spin Wheel!</button>
+          </div>
+        </div>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer">▼</div>
+          <div class="wheel-circle" id="wheelCircle" style="transform:rotate(${wheelRot}deg);">
+            <strong style="color:var(--forest);font-family:var(--font-serif);">Linguelle<br/>Spin!</strong>
+          </div>
+          <div class="sub gold" style="max-width:540px;width:100%;text-align:center;">
+            <div class="muted" style="font-size:0.8rem;">Current Prompt (${pool.length} total)</div>
+            <div id="wheelPromptText" style="font-family:var(--font-serif);font-size:1.2rem;font-weight:700;color:var(--forest);margin:8px 0;">${esc(shownPrompt)}</div>
+            <div class="row" style="justify-content:center;">
+              <button class="pill sage" onclick="speak(document.getElementById('wheelPromptText').textContent)">🔊 Read Aloud</button>
+              <button class="pill gold-solid" onclick="addStars(1);toast('+1 Speaking Star!')">⭐ +1 Star</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    let wheelSpinning = false;
+    function spinWheel() {
+      if (wheelSpinning) return;
+      const pool = getWheelPrompts();
+      if (!pool.length) { toast('Add a speaking prompt in Teacher Studio.'); return; }
+      wheelSpinning = true;
+      wheelRot += 1080 + Math.floor(Math.random() * 360);
+      const nextPrompt = pool[Math.floor(Math.random() * pool.length)].text;
+      const circle = document.getElementById('wheelCircle');
+      const promptEl = document.getElementById('wheelPromptText');
+      if (circle) {
+        circle.style.transition = 'transform 1.6s cubic-bezier(0.18, 0.89, 0.25, 1)';
+        circle.style.transform = `rotate(${wheelRot}deg)`;
+      }
+      if (promptEl) promptEl.textContent = 'Spinning...';
+      setTimeout(() => {
+        wheelPrompt = nextPrompt;
+        const p2 = document.getElementById('wheelPromptText');
+        if (p2) p2.textContent = wheelPrompt;
+        wheelSpinning = false;
+      }, 1620);
+    }
+
+    function renderGames(main, m) {
+      if (!memCards.length) initMemory(m);
+      if (!raceWord && m.vocab.length) raceWord = m.vocab[0].w.toUpperCase();
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>🎲 Break Games</h2>
+          <div class="row">
+            <button class="pill ${gameMode==='memory'?'active':''}" onclick="gameMode='memory';renderMain()">🃏 Memory Match</button>
+            <button class="pill ${gameMode==='board'?'active':''}" onclick="gameMode='board';renderMain()">🏁 1–20 Board Race</button>
+            <button class="pill ${gameMode==='scramble'?'active':''}" onclick="gameMode='scramble';renderMain()">🔤 Word Scramble</button>
+          </div>
+        </div>
+        <div id="gameBody"></div>
+      `;
+      const gb = document.getElementById('gameBody');
+      if (gameMode === 'memory') {
+        gb.innerHTML = `
+          <div class="row between" style="margin-bottom:10px;">
+            <span class="muted">Match each emoji with its English word!</span>
+            <button class="pill sage" onclick="initMemory(curMeeting());renderMain()">↻ Reset Cards</button>
+          </div>
+          <div class="mem-grid">
+            ${memCards.map((c, idx) => `
+              <button class="mem-card ${c.open?'open':''} ${c.matched?'matched':''}" onclick="flipMem(${idx})">${(c.open||c.matched)?c.label:'?'}</button>
+            `).join('')}
+          </div>
+        `;
+      } else if (gameMode === 'board') {
+        gb.innerHTML = `
+          <div class="row between" style="margin-bottom:10px;">
+            <strong>Space: ${boardPos} / 20</strong>
+            <div class="row">
+              <button class="pill" onclick="boardPos=1;renderMain()">Reset</button>
+              <button class="pill forest" onclick="rollBoardDice()">🎲 Roll Dice</button>
+            </div>
+          </div>
+          <div class="board-grid">
+            ${Array.from({length:20}, (_,i)=>i+1).map(num => `
+              <div class="board-tile ${num%4===0?'special':''} ${num===boardPos?'here':''}">
+                <span>${num}</span>
+                <span>${num===boardPos?'🌟':(num%4===0?'🎴':'')}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        const shuffled = (raceWord || 'HELLO').split('').sort(() => 0.5 - Math.random()).join(' ');
+        gb.innerHTML = `
+          <div class="sub gold" style="text-align:center;max-width:480px;margin:0 auto;">
+            <div class="muted">Unscramble this meeting word:</div>
+            <div style="font-size:2rem;font-weight:900;letter-spacing:4px;color:var(--forest);margin:12px 0;">${shuffled}</div>
+            <input id="scrambleIn" class="field" placeholder="Type the word..." style="text-align:center;font-weight:700;margin-bottom:10px;" />
+            <div class="row" style="justify-content:center;">
+              <button class="pill sage" onclick="speak('${raceWord}')">🔊 Hint</button>
+              <button class="pill forest" onclick="checkScramble()">Check Answer</button>
+              <button class="pill" onclick="nextScramble()">Next Word →</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+    function initMemory(m) {
+      const pairs = (m.vocab && m.vocab.length ? m.vocab : [{ w: 'hello', e: '👋' }]).slice(0, 4);
+      const arr = [];
+      pairs.forEach((p, i) => {
+        arr.push({ id: i, label: p.e, open: false, matched: false });
+        arr.push({ id: i, label: p.w, open: false, matched: false });
+      });
+      memCards = arr.sort(() => Math.random() - 0.5);
+      memOpen = [];
+    }
+    function flipMem(idx) {
+      const c = memCards[idx];
+      if (!c || c.open || c.matched || memOpen.length === 2) return;
+      c.open = true; memOpen.push(idx); renderMain();
+      if (memOpen.length === 2) {
+        const [a, b] = memOpen;
+        if (memCards[a].id === memCards[b].id) {
+          memCards[a].matched = memCards[b].matched = true;
+          memOpen = []; toast('Match! 🎉'); renderMain();
+        } else {
+          setTimeout(() => { memCards[a].open = memCards[b].open = false; memOpen = []; renderMain(); }, 650);
+        }
+      }
+    }
+    function rollBoardDice() {
+      const roll = Math.floor(Math.random() * 6) + 1;
+      boardPos = Math.min(20, boardPos + roll);
+      toast(`Rolled a ${roll}!`);
+      if (boardPos === 20) { addStars(2); toast('Winner! +2 Stars!'); }
+      else if (boardPos % 4 === 0) {
+        document.getElementById('boardChallengeText').textContent = BOARD_CHALLENGES[Math.floor(Math.random() * BOARD_CHALLENGES.length)];
+        openModal('boardModal');
+      }
+      renderMain();
+    }
+    function checkScramble() {
+      const val = (document.getElementById('scrambleIn').value || '').trim().toUpperCase();
+      if (val === raceWord) { addStars(1); toast('Correct! +1 Star!'); nextScramble(); }
+      else toast('Try again!');
+    }
+    function nextScramble() {
+      const vocab = curMeeting().vocab;
+      if (!vocab.length) return;
+      raceWord = vocab[Math.floor(Math.random() * vocab.length)].w.toUpperCase();
+      renderMain();
+    }
+
+    /* Teacher Studio with Full Story, Vocab & Question Controls */
+    function renderStudio(main, m, lvl) {
+      main.innerHTML = `
+        <div class="section-head">
+          <h2>🛠️ Teacher Studio (${LEVEL_META[lvl].short} • M${m.num})</h2>
+          <div class="row">
+            <button class="pill ${studioSection==='students'?'active':''}" onclick="studioSection='students';renderMain()">👥 Students (${state.students.length})</button>
+            <button class="pill ${studioSection==='listenStory'?'active':''}" onclick="studioSection='listenStory';renderMain()">+ Listening Story</button>
+            <button class="pill ${studioSection==='story'?'active':''}" onclick="studioSection='story';renderMain()">+ Reading Story</button>
+            <button class="pill ${studioSection==='vocab'?'active':''}" onclick="studioSection='vocab';renderMain()">📚 Vocab (${m.vocab.length})</button>
+            <button class="pill ${studioSection==='listen'?'active':''}" onclick="studioSection='listen';renderMain()">🎧 Listening Qs (${m.listenQs.length})</button>
+            <button class="pill ${studioSection==='read'?'active':''}" onclick="studioSection='read';renderMain()">📖 Reading Qs (${m.readQs.length})</button>
+            <button class="pill ${studioSection==='grammar'?'active':''}" onclick="studioSection='grammar';renderMain()">🧩 Grammar Qs (${m.gramQs.length})</button>
+            <button class="pill ${studioSection==='wheel'?'active':''}" onclick="studioSection='wheel';renderMain()">🎡 Wheel</button>
+            <button class="pill ${studioSection==='backup'?'active':''}" onclick="studioSection='backup';renderMain()">Backup</button>
+          </div>
+        </div>
+        <div id="studioBody"></div>
+      `;
+      const sb = document.getElementById('studioBody');
+      if (studioSection === 'students') {
+        sb.innerHTML = `
+          <div class="sub">
+            <div class="row between" style="margin-bottom:10px;">
+              <strong>Manage All Students (${activeStudents().length} Active • ${archivedStudents().length} Archived)</strong>
+              <button class="pill forest" onclick="openModal('addStudentModal')">+ Add Student</button>
+            </div>
+            ${state.students.length ? `
+              <div style="overflow-x:auto;">
+                <table class="tbl">
+                  <thead><tr><th>Name</th><th>Level</th><th>Meeting #</th><th>Stars</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    ${state.students.map(st => {
+                      const sp = curProg(st, st.currentLevel);
+                      return `
+                        <tr>
+                          <td><strong>${esc(st.name)}</strong></td>
+                          <td>${LEVEL_META[st.currentLevel].label}</td>
+                          <td>M${sp.meeting}/100</td>
+                          <td>⭐ ${sp.stars}</td>
+                          <td><span class="status-badge ${st.archived?'archived':'active'}">${st.archived?'Archived':'Active'}</span></td>
+                          <td>
+                            <div class="row" style="gap:5px;">
+                              <button class="mini-btn edit" onclick="openEditStudent('${st.id}', event)">✏️ Edit</button>
+                              <button class="mini-btn arch" onclick="toggleArchiveStudent('${st.id}', event)">${st.archived?'♻️ Restore':'📦 Archive'}</button>
+                              <button class="mini-btn del" onclick="openDeleteStudent('${st.id}', event)">🗑️ Delete</button>
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<div class="muted" style="text-align:center;padding:18px;">No students yet. Click <strong>+ Add Student</strong> to begin.</div>`}
+          </div>
+        `;
+      } else if (studioSection === 'listenStory') {
+        const aKey = `${lvl}_m${m.num}`;
+        const audioMeta = state.customAudioMeta && state.customAudioMeta[aKey];
+        sb.innerHTML = `
+          <div class="sub gold" style="margin-bottom:12px;">
+            <div class="row between">
+              <strong>🎵 Custom Audio File (MP3 / M4A / WAV)</strong>
+              <div class="row">
+                <label class="mini-btn edit" style="cursor:pointer;">⬆ Upload MP3<input type="file" accept="audio/*" style="display:none;" onchange="handleAudioUpload(event,'${aKey}')" /></label>
+                ${audioMeta ? `<button class="mini-btn del" onclick="removeUploadedAudio('${aKey}')">🗑️ Remove Audio</button>` : ''}
+              </div>
+            </div>
+            ${audioMeta ? `
+              <div style="margin-top:8px;">
+                <div class="muted" style="font-size:0.8rem;margin-bottom:4px;">Uploaded: <strong>${esc(audioMeta.name)}</strong> (saved offline)</div>
+                <audio id="customAudioPlayer" controls style="width:100%;height:40px;"></audio>
+              </div>
+            ` : `<div class="muted" style="font-size:0.84rem;margin-top:4px;">No audio file uploaded yet. Upload a NaturalReader MP3 or recording to play it offline on the Listening page.</div>`}
+          </div>
+          <div class="sub sage" style="display:grid;gap:10px;">
+            <div class="row between">
+              <strong>Custom Listening Audio Story (${LEVEL_META[lvl].short} • Meeting ${m.num})</strong>
+              <div class="row">
+                <button class="mini-btn del" onclick="removeListenStory('${lvl}', ${m.num})">🗑️ Remove Story</button>
+                <button class="mini-btn arch" onclick="resetListenStory('${lvl}', ${m.num})">↺ Reset to Default Story</button>
+              </div>
+            </div>
+            <input id="clsTitle" class="field" placeholder="Story title (e.g. A Trip to the Zoo)" value="${esc(m.listenTitle)}" />
+            <textarea id="clsText" class="field" rows="6" placeholder="Paste your story script here. It will automatically split into clean audio chunks for playback!">${esc(m.listenScript)}</textarea>
+            <div class="row">
+              <button class="pill forest" onclick="saveCustomListenStory('${lvl}', ${m.num})">💾 Save Listening Story</button>
+              <button class="pill gold" onclick="speak(document.getElementById('clsText').value)">▶ Preview Audio</button>
+            </div>
+          </div>
+        `;
+        if (audioMeta) loadAudioIntoPlayer(aKey);
+      } else if (studioSection === 'story') {
+        const imgKey = `${lvl}_m${m.num}`;
+        sb.innerHTML = `
+          <div class="sub" style="display:grid;gap:10px;">
+            <div class="row between">
+              <strong>Custom Reading Story (${LEVEL_META[lvl].short} • Meeting ${m.num})</strong>
+              <div class="row">
+                <label class="mini-btn edit" style="cursor:pointer;">📷 Upload Picture<input type="file" accept="image/*" style="display:none;" onchange="handleImageUpload(event,'${imgKey}')" /></label>
+                <button class="mini-btn del" onclick="removeReadStory('${lvl}', ${m.num})">🗑️ Remove Story</button>
+                <button class="mini-btn arch" onclick="resetReadStory('${lvl}', ${m.num})">↺ Reset to Default Story</button>
+              </div>
+            </div>
+            <textarea id="csText" class="field" rows="5" placeholder="Write or paste your custom reading story here...">${esc(m.story)}</textarea>
+            <button class="pill forest" onclick="saveCustomStory('${lvl}', ${m.num})">💾 Save Reading Story</button>
+          </div>
+        `;
+      } else if (studioSection === 'vocab') {
+        sb.innerHTML = `
+          <div class="sub" style="display:grid;gap:10px;">
+            <div class="row between">
+              <strong>Vocabulary Editor (${LEVEL_META[lvl].short} • M${m.num})</strong>
+              <button class="mini-btn arch" onclick="resetMeetingVocab()">↺ Reset Default</button>
+            </div>
+            <p class="muted" style="margin:0;">Words edited here automatically update Reading chips, Memory Match, Word Scramble, and Print A4!</p>
+            <button class="pill forest" onclick="openVocabModal()">✏️ Open Vocabulary Editor (${m.vocab.length} words)</button>
+          </div>
+        `;
+      } else if (studioSection === 'listen' || studioSection === 'read' || studioSection === 'grammar') {
+        const list = studioSection === 'listen' ? m.listenQs : (studioSection === 'read' ? m.readQs : m.gramQs);
+        const label = studioSection === 'listen' ? 'Listening' : (studioSection === 'read' ? 'Reading' : 'Grammar');
+        sb.innerHTML = `
+          <div class="sub">
+            <div class="row between" style="margin-bottom:10px;">
+              <strong>Manage ${label} Questions (${list.length})</strong>
+              <div class="row">
+                <button class="mini-btn ${state.shuffleOptions?'edit':''}" onclick="toggleShuffleOptions()">🔀 Shuffle: ${state.shuffleOptions ? 'On' : 'Off'}</button>
+                ${state.shuffleOptions ? `<button class="mini-btn" onclick="reshuffleOptions()">↻ Re-shuffle</button>` : ''}
+                <button class="mini-btn edit" onclick="openAddQuestionModal('${studioSection}')">+ Add Q</button>
+                <button class="mini-btn del" onclick="clearSectionQuestions('${studioSection}')">🗑️ Clear All</button>
+                <button class="mini-btn arch" onclick="resetSectionQuestions('${studioSection}')">↺ Reset Default</button>
+              </div>
+            </div>
+            ${list.length ? `
+              <div style="display:grid;gap:6px;">
+                ${list.map(item => `
+                  <div class="row between" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:12px;background:#fff;">
+                    <div style="max-width:75%;"><strong>${esc(item.q)}</strong><div class="muted" style="font-size:0.8rem;">✅ ${esc(item.opts[0] || '')}</div></div>
+                    <div class="row" style="gap:4px;">
+                      <button class="mini-btn edit" onclick="openEditQuestionModal('${studioSection}', '${item.id}')">✏️ Edit</button>
+                      <button class="mini-btn del" onclick="deleteQuestionById('${item.id}')">🗑️</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="muted" style="text-align:center;padding:14px;">No questions right now. Click <strong>+ Add Q</strong> or <strong>↺ Reset Default</strong>.</div>`}
+          </div>
+        `;
+      } else if (studioSection === 'wheel') {
+        const pool = getWheelPrompts();
+        sb.innerHTML = `
+          <div class="sub" style="display:grid;gap:10px;">
+            <div class="row between">
+              <strong>Manage Speaking Wheel Prompts (${pool.length})</strong>
+              <div class="row">
+                <button class="mini-btn del" onclick="clearAllWheelPrompts()">🗑️ Clear All</button>
+                <button class="mini-btn arch" onclick="resetWheelPrompts()">↺ Reset Default</button>
+              </div>
+            </div>
+            <div class="row">
+              <input id="cwText" class="field" style="flex:1;" placeholder="Enter a new speaking prompt..." />
+              <button class="pill forest" onclick="saveCustomWheel()">+ Add Prompt</button>
+            </div>
+            <div style="display:grid;gap:6px;">
+              ${pool.map(p => `
+                <div class="row between" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:12px;background:#fff;">
+                  <span>${esc(p.text)} ${p.isCustom ? '<span class="status-badge active" style="font-size:0.68rem;">Custom</span>' : ''}</span>
+                  <button class="mini-btn del" onclick="deleteWheelPrompt('${p.id}')">🗑️ Delete</button>
+                </div>
+              `).join('') || `<div class="muted" style="text-align:center;padding:12px;">No prompts left.</div>`}
+            </div>
+          </div>
+        `;
+      } else {
+        sb.innerHTML = `
+          <div class="sub" style="display:grid;gap:10px;">
+            <strong>Backup &amp; Restore Data (JSON)</strong>
+            <div class="row">
+              <button class="pill forest" onclick="exportBackup()">⬇ Export JSON Backup</button>
+              <label class="pill gold" style="cursor:pointer;">⬆ Import JSON Backup<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" /></label>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function saveCustomListenStory(lvl, num) {
+      const title = (document.getElementById('clsTitle').value || '').trim();
+      const text = (document.getElementById('clsText').value || '').trim();
+      if (!text) { toast('Please paste story text first.'); return; }
+      const lKey = sectionKey('listen', lvl, num);
+      if (state.deletedListenStories) delete state.deletedListenStories[lKey];
+      state.customListenStories = (state.customListenStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
+      state.customListenStories.push({ level: lvl, meeting: num, title, text });
+      listenChunk = 0;
+      saveState(); toast('Listening story saved & chunked!');
+    }
+    function saveCustomStory(lvl, num) {
+      const text = (document.getElementById('csText').value || '').trim();
+      if (!text) return;
+      const rKey = sectionKey('read', lvl, num);
+      if (state.deletedReadStories) delete state.deletedReadStories[rKey];
+      state.customStories = (state.customStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
+      state.customStories.push({ level: lvl, meeting: num, text });
+      saveState(); toast('Custom reading story saved!');
+    }
+    function saveCustomWheel() {
+      const text = (document.getElementById('cwText').value || '').trim();
+      if (!text) return;
+      state.customWheel.push({ id: 'cw_' + Date.now(), text });
+      saveState(); document.getElementById('cwText').value = ''; renderMain(); toast('Prompt added to Wheel!');
+    }
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `linguelle-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      toast('Backup exported!');
+    }
+    function importBackup(evt) {
+      const file = evt.target.files && evt.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (data && Array.isArray(data.students)) {
+            state = data; saveState(); syncHeader(); renderMain(); toast('Backup restored!');
+          } else toast('Invalid backup file.');
+        } catch (e) { toast('Could not read JSON file.'); }
+      };
+      r.readAsText(file);
+    }
+
+    function renderPrint(main, s, m, lvl) {
+      const g = GRAMMAR_GUIDES[m.gIdx];
+      main.innerHTML = `
+        <div class="section-head no-print">
+          <h2>🖨️ Print A4 Worksheet</h2>
+          <button class="pill forest" onclick="window.print()">Print A4 Worksheet</button>
+        </div>
+        <div style="border:1.5px solid var(--border);border-radius:14px;padding:18px;background:#fff;">
+          <h2 style="margin:0;font-family:var(--font-serif);color:var(--forest);">Linguelle — English Studio Worksheet</h2>
+          <p class="muted" style="margin:4px 0 12px;">Student: <strong>${esc(s.name)}</strong> &nbsp;|&nbsp; Level: <strong>${LEVEL_META[lvl].label}</strong> &nbsp;|&nbsp; Meeting <strong>${m.num}</strong>: ${m.emo} ${esc(m.title)}</p>
+          <hr style="border:none;border-top:1px solid #ccc;margin:10px 0;" />
+          <h3 style="font-family:var(--font-serif);margin:10px 0 6px;">1. Reading Story</h3>
+          <p style="font-family:var(--font-serif);font-size:1.05rem;">${esc(m.story || '—')}</p>
+          <h3 style="font-family:var(--font-serif);margin:12px 0 6px;">2. Key Vocabulary</h3>
+          <p style="margin:0;">${m.vocab.map(v => `${esc(v.e)} <strong>${esc(v.w)}</strong>`).join(' &nbsp;•&nbsp; ')}</p>
+          <h3 style="font-family:var(--font-serif);margin:12px 0 6px;">3. Grammar Focus — ${g.name}</h3>
+          <p style="margin:0;"><strong>(+)</strong> ${g.pos} &nbsp;|&nbsp; <strong>(−)</strong> ${g.neg} &nbsp;|&nbsp; <strong>(?)</strong> ${g.que}</p>
+          <h3 style="font-family:var(--font-serif);margin:12px 0 6px;">4. Practice Questions</h3>
+          <ol>${m.readQs.slice(0,5).map(x=>`<li style="margin-bottom:6px;">${esc(x.q)}</li>`).join('')}</ol>
+          <h3 style="font-family:var(--font-serif);margin:12px 0 6px;">5. Writing Lines</h3>
+          <div style="border-bottom:1px solid #999;height:28px;"></div>
+          <div style="border-bottom:1px solid #999;height:28px;"></div>
+          <div style="border-bottom:1px solid #999;height:28px;"></div>
+        </div>
+      `;
+    }
+
+    let appBooted = false;
+    function bootApp() {
+      if (appBooted) return;
+      appBooted = true;
+      timerSec = (state.timerLen || 90) * 60;
+      openAudioDB();
+      syncHeader();
+      renderMain();
+    }
+    window.addEventListener('DOMContentLoaded', bootApp);
+    window.onload = bootApp;
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        cachedVoices = window.speechSynthesis.getVoices() || [];
+        populateVoiceSelect();
+      };
+    }
+  </script>
+</body>
+</html>
