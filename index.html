@@ -1310,23 +1310,32 @@
     }
 
     /* Audio / Speech */
+    let activeUtterance = null;
     function speak(text, rateOverride) {
       if (!state.soundOn) { toast('Sound is turned off.'); return; }
       if (!text || !String(text).trim()) return;
       if (!('speechSynthesis' in window)) { toast('Speech not supported on this browser.'); return; }
       try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
         window.speechSynthesis.cancel();
         speechPaused = false;
         updatePauseBtn();
         const u = new SpeechSynthesisUtterance(String(text));
-        u.onend = () => { speechPaused = false; updatePauseBtn(); };
-        u.onerror = () => { speechPaused = false; updatePauseBtn(); };
+        activeUtterance = u;
+        u.onend = () => { speechPaused = false; activeUtterance = null; updatePauseBtn(); };
+        u.onerror = () => { speechPaused = false; activeUtterance = null; updatePauseBtn(); };
         u.rate = rateOverride || state.speechRate || 1.0;
-        u.lang = 'en-US';
         const voices = window.speechSynthesis.getVoices();
         if (state.selectedVoice && voices.length) {
           const v = voices.find(x => x.name === state.selectedVoice);
-          if (v) u.voice = v;
+          if (v) {
+            u.voice = v;
+            u.lang = v.lang || 'en-US';
+          } else {
+            u.lang = 'en-US';
+          }
+        } else {
+          u.lang = 'en-US';
         }
         window.speechSynthesis.speak(u);
       } catch (e) {
@@ -1362,6 +1371,18 @@
       const b = document.getElementById('btnPauseSpeech');
       if (b) b.textContent = speechPaused ? '▶ Resume' : '⏸ Pause';
     }
+    function playListenChunk() {
+      const m = curMeeting();
+      if (!m || !m.listenChunks || !m.listenChunks.length) return;
+      const idx = Math.min(listenChunk, m.listenChunks.length - 1);
+      speak(m.listenChunks[idx]);
+    }
+    function playListenFull() {
+      const m = curMeeting();
+      if (!m || !m.listenChunks || !m.listenChunks.length) return;
+      speak(m.listenChunks.join(' '));
+    }
+
 
 
     /* Timer */
@@ -1943,8 +1964,8 @@
               <div class="row">
                 <button class="mini-btn ${state.hideListenScript?'arch':'edit'}" onclick="toggleHideScript()">${state.hideListenScript ? '👁 Show Script' : '🙈 Hide Script'}</button>
                 <button class="pill" onclick="listenChunk=Math.max(0,listenChunk-1);renderMain()">←</button>
-                <button class="pill forest" onclick="speak(${JSON.stringify(m.listenChunks[listenChunk])})">▶ Play Chunk</button>
-                <button class="pill gold" onclick="speak(${JSON.stringify(m.listenChunks.join(' '))})">▶ Play Full</button>
+                <button class="pill forest" onclick="playListenChunk()">▶ Play Chunk</button>
+                <button class="pill gold" onclick="playListenFull()">▶ Play Full</button>
                 <button class="pill sage" id="btnPauseSpeech" onclick="togglePauseSpeech()">${speechPaused ? '▶ Resume' : '⏸ Pause'}</button>
                 <button class="pill" onclick="listenChunk=Math.min(${m.listenChunks.length-1},listenChunk+1);renderMain()">→</button>
               </div>
@@ -2517,7 +2538,10 @@
     window.onload = bootApp;
     if ('speechSynthesis' in window) {
       window.speechSynthesis.onvoiceschanged = () => {
-        if (state.activeTab === 'listening') renderMain();
+        if (state.activeTab === 'listening' && !window.speechSynthesis.speaking) {
+          const sel = document.querySelector('#mainArea select.field');
+          if (!sel || sel.options.length <= 1) renderMain();
+        }
       };
     }
   </script>
