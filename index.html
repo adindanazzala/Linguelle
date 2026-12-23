@@ -668,7 +668,7 @@
           </svg>
           <div>
             <h1 class="brand-title">Linguelle — English Studio</h1>
-            <div class="brand-sub">Learn with grace. • v7</div>
+            <div class="brand-sub">Learn with grace.</div>
           </div>
         </div>
 
@@ -811,6 +811,10 @@
       <div style="display:grid;gap:9px;">
         <input type="hidden" id="qmSection" />
         <input type="hidden" id="qmId" />
+        <div class="row" style="gap:6px;align-items:center;">
+          <strong class="muted" style="font-size:0.82rem;">Apply to:</strong>
+          <select id="qmScope" class="field" style="flex:1;min-height:36px;padding:4px 10px;"></select>
+        </div>
         <label class="muted"><strong>Question Text</strong>
           <textarea id="qmText" class="field" rows="2" placeholder="Enter question..." style="margin-top:4px;"></textarea>
         </label>
@@ -970,14 +974,57 @@
     ];
 
     const GRAMMAR_GUIDES = [
-      { name: 'Present Simple (Daily Habits)', pos: 'Subject + V1(s/es)', neg: 'Subject + do/does not + V1', que: 'Do/Does + Subject + V1?', tip: 'Use -s/-es with he, she, and it.' },
-      { name: 'Present Continuous (Happening Now)', pos: 'Subject + am/is/are + V-ing', neg: 'Subject + am/is/are not + V-ing', que: 'Am/Is/Are + Subject + V-ing?', tip: 'Great for describing pictures and live actions.' },
-      { name: 'Past Simple (Finished Actions)', pos: 'Subject + V2', neg: 'Subject + did not + V1', que: 'Did + Subject + V1?', tip: 'After did/didn’t, always return the verb to V1.' },
-      { name: 'Future with "Going To" (Plans)', pos: 'Subject + am/is/are going to + V1', neg: 'Subject + am/is/are not going to + V-ing (base V1)', que: 'Am/Is/Are + Subject + going to + V1?', tip: 'Use for plans you already decided.' },
-      { name: 'Modal "Can / Should" (Ability & Advice)', pos: 'Subject + can/should + V1', neg: 'Subject + cannot/should not + V1', que: 'Can/Should + Subject + V1?', tip: 'Never add -s or -ed after a modal verb.' }
+      {
+        name: 'Present Simple (Daily Habits)',
+        pos: 'Subject + V1(s/es)',
+        neg: 'Subject + do/does not + V1',
+        que: 'Do/Does + Subject + V1?',
+        exPos: 'She walks to school every morning.',
+        exNeg: 'She does not walk on Sunday.',
+        exQue: 'Does she walk to school every morning?',
+        tip: 'Use -s/-es with he, she, and it.'
+      },
+      {
+        name: 'Present Continuous (Happening Now)',
+        pos: 'Subject + am/is/are + V-ing',
+        neg: 'Subject + am/is/are not + V-ing',
+        que: 'Am/Is/Are + Subject + V-ing?',
+        exPos: 'They are reading a storybook right now.',
+        exNeg: 'They are not watching TV right now.',
+        exQue: 'Are they reading a storybook right now?',
+        tip: 'Great for describing pictures and live actions.'
+      },
+      {
+        name: 'Past Simple (Finished Actions)',
+        pos: 'Subject + V2',
+        neg: 'Subject + did not + V1',
+        que: 'Did + Subject + V1?',
+        exPos: 'Yesterday we visited the city park.',
+        exNeg: 'We did not visit the museum yesterday.',
+        exQue: 'Did you visit the city park yesterday?',
+        tip: 'After did/didn’t, always return the verb to V1.'
+      },
+      {
+        name: 'Future with "Going To" (Plans)',
+        pos: 'Subject + am/is/are going to + V1',
+        neg: 'Subject + am/is/are not going to + V1',
+        que: 'Am/Is/Are + Subject + going to + V1?',
+        exPos: 'I am going to bring my blue hat.',
+        exNeg: 'I am not going to stay home tomorrow.',
+        exQue: 'Are you going to bring your blue hat?',
+        tip: 'Use for plans you already decided.'
+      },
+      {
+        name: 'Modal "Can / Should" (Ability & Advice)',
+        pos: 'Subject + can/should + V1',
+        neg: 'Subject + cannot/should not + V1',
+        que: 'Can/Should + Subject + V1?',
+        exPos: 'You should speak kindly to friends.',
+        exNeg: 'You should not shout in the library.',
+        exQue: 'Should I bring a notebook today?',
+        tip: 'Never add -s or -ed after a modal verb.'
+      }
     ];
-    // Fix minor typo in Future neg formula
-    GRAMMAR_GUIDES[3].neg = 'Subject + am/is/are not going to + V1';
 
     const WHEEL_BASE = [
       'Describe your favorite breakfast in 3 sentences.',
@@ -1021,7 +1068,9 @@
       showArchived: false, showTeacherBtns: true,
       hideListenScript: false, shuffleOptions: true,
       customAudioMeta: {},
+      customYouTube: {},
       customVocab: {},
+      studioScope: 'level',
       students: [
         makeStudent('stu_alya',  'Alya',  'PRE', 1, 5,  []),
         makeStudent('stu_bima',  'Bima',  'A1',  1, 8,  [{ date: '2026-12-19', meeting: 1, theme: 'The Friendly Giant Bear', score: '28/35', notes: 'Loved the story!' }]),
@@ -1053,7 +1102,9 @@
         if (!parsed || typeof parsed !== 'object') return JSON.parse(JSON.stringify(defaultState));
         const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
         if (!merged.customAudioMeta) merged.customAudioMeta = {};
+        if (!merged.customYouTube) merged.customYouTube = {};
         if (!merged.customVocab) merged.customVocab = {};
+        if (merged.studioScope !== 'student' && merged.studioScope !== 'level') merged.studioScope = 'level';
         if (typeof merged.hideListenScript !== 'boolean') merged.hideListenScript = false;
         if (typeof merged.shuffleOptions !== 'boolean') merged.shuffleOptions = true;
         if (!Array.isArray(merged.students)) {
@@ -1116,7 +1167,37 @@
       return chunks.length ? chunks : [clean];
     }
 
-    function sectionKey(sec, lvl, num) { return `${sec}_${lvl}_m${num}`; }
+    function sectionKey(sec, lvl, num, stuId = '') {
+      return stuId ? `${sec}_${lvl}_m${num}_s_${stuId}` : `${sec}_${lvl}_m${num}`;
+    }
+    function setStudioScope(scope) {
+      state.studioScope = scope === 'student' ? 'student' : 'level';
+      saveState();
+      renderMain();
+      const s = curStu();
+      toast(state.studioScope === 'student'
+        ? `Applying edits to ${s.name} only`
+        : 'Applying edits to the whole level');
+    }
+    function parseYouTubeId(url) {
+      const s = String(url || '').trim();
+      if (!s) return '';
+      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+      const m = s.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+    function renderScopeToggle(labelPrefix = 'Apply to') {
+      const s = curStu();
+      const lvlShort = LEVEL_META[s.currentLevel || 'A1'].short;
+      const sc = state.studioScope || 'level';
+      return `
+        <div class="row" style="gap:6px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--bg-paper);border:1.5px dashed var(--sage);margin-bottom:10px;">
+          <strong class="muted" style="font-size:0.82rem;">🎯 ${labelPrefix}:</strong>
+          <button type="button" class="mini-btn ${sc==='level'?'edit':''}" style="${sc==='level'?'background:var(--forest);color:#fff;border-color:var(--forest);':''}" onclick="setStudioScope('level')">🌐 Entire ${lvlShort} Level</button>
+          <button type="button" class="mini-btn ${sc==='student'?'arch':''}" style="${sc==='student'?'background:var(--gold);color:#fff;border-color:var(--gold-dark);':''}" onclick="setStudioScope('student')">👤 ${esc(s.name)} Only</button>
+        </div>
+      `;
+    }
 
     /* Deterministic per-question shuffle so options stay stable while rendering */
     function hashStr(str) {
@@ -1139,23 +1220,27 @@
       return order;
     }
 
-    function applyQuestionOverrides(sec, lvl, num, defaultList, customList) {
-      const sKey = sectionKey(sec, lvl, num);
-      const isCleared = !!(state.clearedSections && state.clearedSections[sKey]);
+    function applyQuestionOverrides(sec, lvl, num, defaultList, customList, stuId = '') {
+      const lvlKey = sectionKey(sec, lvl, num);
+      const stuKey = stuId ? sectionKey(sec, lvl, num, stuId) : '';
+      const isCleared = !!((state.clearedSections && state.clearedSections[lvlKey]) || (stuKey && state.clearedSections && state.clearedSections[stuKey]));
       const delMap = state.deletedQuestions || {};
       const ovMap = state.questionOverrides || {};
       const combined = [];
 
+      const isDeleted = (id) => !!(delMap[id] || (stuId && delMap[`${id}_s_${stuId}`]));
+      const getOv = (id) => (stuId && ovMap[`${id}_s_${stuId}`]) || ovMap[id] || null;
+
       if (!isCleared) {
         defaultList.forEach(item => {
-          if (delMap[item.id]) return;
-          const ov = ovMap[item.id];
+          if (isDeleted(item.id)) return;
+          const ov = getOv(item.id);
           combined.push(ov ? Object.assign({}, item, ov) : item);
         });
       }
       customList.forEach(item => {
-        if (delMap[item.id]) return;
-        const ov = ovMap[item.id];
+        if (isDeleted(item.id)) return;
+        const ov = getOv(item.id);
         combined.push(ov ? Object.assign({}, item, ov) : item);
       });
       return combined;
@@ -1186,16 +1271,27 @@
       ];
     }
 
-    function getMeetingData(lvl, num) {
+    function getMeetingData(lvl, num, stuId = '') {
       const n = Math.max(1, Math.min(100, Number(num) || 1));
       const t = THEMES[(n - 1) % THEMES.length];
       const gIdx = (n - 1) % GRAMMAR_GUIDES.length;
       const rKey = sectionKey('read', lvl, n);
+      const rStuKey = stuId ? sectionKey('read', lvl, n, stuId) : '';
       const lKey = sectionKey('listen', lvl, n);
+      const lStuKey = stuId ? sectionKey('listen', lvl, n, stuId) : '';
       const vKey = `${lvl}_m${n}`;
 
-      const customRead = (state.customStories || []).find(x => x.level === lvl && Number(x.meeting) === n);
-      const customListen = (state.customListenStories || []).find(x => x.level === lvl && Number(x.meeting) === n);
+      const readList = state.customStories || [];
+      const customRead = (stuId ? readList.find(x => x.level === lvl && Number(x.meeting) === n && x.studentId === stuId) : null)
+        || readList.find(x => x.level === lvl && Number(x.meeting) === n && !x.studentId);
+
+      const listenList = state.customListenStories || [];
+      const customListen = (stuId ? listenList.find(x => x.level === lvl && Number(x.meeting) === n && x.studentId === stuId) : null)
+        || listenList.find(x => x.level === lvl && Number(x.meeting) === n && !x.studentId);
+
+      const ytMap = state.customYouTube || {};
+      const youtubeUrl = (stuId && ytMap[`${lvl}_m${n}_s_${stuId}`]) || ytMap[`${lvl}_m${n}`] || '';
+      const youtubeId = parseYouTubeId(youtubeUrl);
 
       const storyByLevel = {
         PRE: `Look! ${t.emo} A ${t.adj} friend is at the ${t.place}. We see a ${t.obj}. We like ${t.act} together. Yay!`,
@@ -1205,9 +1301,10 @@
         B2:  `Although the ${t.place} seemed ordinary at first glance, the small ${t.obj} transformed the entire visit. Through ${t.act}, Maya discovered that staying ${t.adj} often turns simple routines into memorable stories.`
       };
       const defaultStory = storyByLevel[lvl] || storyByLevel.A1;
-      const readRemoved = !!(state.deletedReadStories && state.deletedReadStories[rKey]);
-      const listenRemoved = !!(state.deletedListenStories && state.deletedListenStories[lKey]);
+      const readRemoved = !!((state.deletedReadStories && state.deletedReadStories[rKey]) || (rStuKey && state.deletedReadStories && state.deletedReadStories[rStuKey]));
+      const listenRemoved = !!((state.deletedListenStories && state.deletedListenStories[lKey]) || (lStuKey && state.deletedListenStories && state.deletedListenStories[lStuKey]));
 
+      const readTitle = customRead && customRead.title ? customRead.title : t.title;
       const story = readRemoved ? '' : (customRead ? customRead.text : defaultStory);
       const listenTitle = customListen && customListen.title ? customListen.title : t.title;
       const listenScript = listenRemoved ? '' : (customListen ? customListen.text : defaultStory);
@@ -1234,8 +1331,8 @@
         return { id: `def_l_${lvl}_m${n}_${idx}`, q, opts, ans: 0, isCustom: false };
       });
       const cusListen = (state.customListening || [])
-        .filter(x => x.level === lvl && Number(x.meeting) === n)
-        .map(x => ({ id: x.id, q: x.q, opts: [x.a, x.b, x.c].filter(Boolean), ans: 0, isCustom: true }));
+        .filter(x => x.level === lvl && Number(x.meeting) === n && (!x.studentId || x.studentId === stuId))
+        .map(x => ({ id: x.id, q: x.q, opts: [x.a, x.b, x.c].filter(Boolean), ans: 0, isCustom: true, studentId: x.studentId || '' }));
 
       const defRead = Array.from({ length: 10 }, (_, i) => {
         const idx = i + 1;
@@ -1248,8 +1345,8 @@
         };
       });
       const cusRead = (state.customReading || [])
-        .filter(x => x.level === lvl && Number(x.meeting) === n)
-        .map(x => ({ id: x.id, q: x.q, opts: [x.a, x.b, x.c].filter(Boolean), ans: 0, isCustom: true }));
+        .filter(x => x.level === lvl && Number(x.meeting) === n && (!x.studentId || x.studentId === stuId))
+        .map(x => ({ id: x.id, q: x.q, opts: [x.a, x.b, x.c].filter(Boolean), ans: 0, isCustom: true, studentId: x.studentId || '' }));
 
       const g = GRAMMAR_GUIDES[gIdx];
       const defGram = Array.from({ length: 10 }, (_, i) => {
@@ -1265,33 +1362,38 @@
         return { id: `def_g_${lvl}_m${n}_${idx}`, q: `Grammar Q${idx}: ${pick.q}`, opts: pick.opts, ans: pick.ans, isCustom: false };
       });
       const cusGram = (state.customGrammar || [])
-        .filter(x => x.level === lvl && Number(x.meeting) === n)
-        .map(x => ({ id: x.id, q: x.q, opts: [x.a, x.b, x.c].filter(Boolean), ans: 0, isCustom: true }));
+        .filter(x => x.level === lvl && Number(x.meeting) === n && (!x.studentId || x.studentId === stuId))
+        .map(x => ({ id: x.id, q: x.q, opts: [x.a, x.b, x.c].filter(Boolean), ans: 0, isCustom: true, studentId: x.studentId || '' }));
 
       return {
         num: n,
         title: t.title,
         emo: t.emo,
+        readTitle,
         story,
         hasCustomRead: !!customRead,
+        readForStudent: !!(customRead && customRead.studentId),
         readRemoved,
         listenTitle,
         listenScript,
         listenChunks,
         hasCustomListen: !!customListen,
+        listenForStudent: !!(customListen && customListen.studentId),
         listenRemoved,
+        youtubeUrl,
+        youtubeId,
         vocab,
         hasCustomVocab: !!(state.customVocab && Array.isArray(state.customVocab[vKey])),
         gIdx,
-        listenQs: applyQuestionOverrides('listen', lvl, n, defListen, cusListen),
-        readQs: applyQuestionOverrides('read', lvl, n, defRead, cusRead),
-        gramQs: applyQuestionOverrides('grammar', lvl, n, defGram, cusGram)
+        listenQs: applyQuestionOverrides('listen', lvl, n, defListen, cusListen, stuId),
+        readQs: applyQuestionOverrides('read', lvl, n, defRead, cusRead, stuId),
+        gramQs: applyQuestionOverrides('grammar', lvl, n, defGram, cusGram, stuId)
       };
     }
 
     function curMeeting() {
       const s = curStu(), p = curProg(s, s.currentLevel);
-      return getMeetingData(s.currentLevel || 'A1', p.meeting || 1);
+      return getMeetingData(s.currentLevel || 'A1', p.meeting || 1, s.id || '');
     }
 
     /* UI Helpers */
@@ -1488,7 +1590,14 @@
     }
 
     /* Navigation & State Actions */
-    function selectStudent(id) { state.activeStudentId = id; saveState(); syncHeader(); renderMain(); }
+    function selectStudent(id) {
+      state.activeStudentId = id;
+      quizMarks = {};
+      listenChunk = 0;
+      memCards = [];
+      raceWord = '';
+      saveState(); syncHeader(); renderMain();
+    }
     function switchLevel(lvl) {
       const act = activeStudents();
       if (!act.length) { toast('Add a student first.'); return; }
@@ -1727,6 +1836,15 @@
     /* =====================================================================
        UNIVERSAL QUESTION & STORY CRUD CONTROLS (ALL SECTIONS)
        ===================================================================== */
+    function populateQuestionScopeSelect(selectedVal) {
+      const sel = document.getElementById('qmScope');
+      if (!sel) return;
+      const s = curStu();
+      const lvlShort = LEVEL_META[s.currentLevel || 'A1'].short;
+      sel.innerHTML = `<option value="level">🌐 Entire ${lvlShort} Level</option><option value="student">👤 ${esc(s.name)} Only</option>`;
+      sel.value = selectedVal || state.studioScope || 'level';
+    }
+
     function openAddQuestionModal(sec) {
       document.getElementById('qmSection').value = sec;
       document.getElementById('qmId').value = '';
@@ -1735,6 +1853,7 @@
       document.getElementById('qmOptA').value = '';
       document.getElementById('qmOptB').value = '';
       document.getElementById('qmOptC').value = '';
+      populateQuestionScopeSelect(state.studioScope || 'level');
       openModal('questionModal');
     }
 
@@ -1750,6 +1869,7 @@
       document.getElementById('qmOptA').value = item.opts[0] || '';
       document.getElementById('qmOptB').value = item.opts[1] || '';
       document.getElementById('qmOptC').value = item.opts[2] || '';
+      populateQuestionScopeSelect(item.studentId ? 'student' : (state.studioScope || 'level'));
       openModal('questionModal');
     }
 
@@ -1763,81 +1883,131 @@
       if (!q || !a || !b) { toast('Please fill question text and at least 2 options.'); return; }
       const opts = [a, b].concat(c ? [c] : []);
       const s = curStu(), lvl = s.currentLevel || 'A1', num = curMeeting().num;
+      const scopeEl = document.getElementById('qmScope');
+      const scope = scopeEl ? scopeEl.value : (state.studioScope || 'level');
+      const targetStuId = scope === 'student' ? s.id : '';
 
       if (id) {
         if (!state.questionOverrides) state.questionOverrides = {};
-        state.questionOverrides[id] = { q, opts, ans: 0 };
-        toast('Question updated!');
+        const ovKey = targetStuId ? `${id}_s_${targetStuId}` : id;
+        state.questionOverrides[ovKey] = { q, opts, ans: 0 };
+        toast(targetStuId ? `Updated for ${s.name} only!` : 'Updated for entire level!');
       } else {
         const newId = `cus_${sec}_${Date.now()}`;
-        const entry = { id: newId, level: lvl, meeting: num, q, a, b, c };
+        const entry = { id: newId, level: lvl, meeting: num, studentId: targetStuId, q, a, b, c };
         if (sec === 'listen') state.customListening.push(entry);
         else if (sec === 'read') state.customReading.push(entry);
         else state.customGrammar.push(entry);
-        toast('Question added!');
+        toast(targetStuId ? `Question added for ${s.name} only!` : 'Question added for entire level!');
       }
       saveState(); closeModal('questionModal'); renderMain();
     }
 
     function deleteQuestionById(id) {
       if (!state.deletedQuestions) state.deletedQuestions = {};
-      state.deletedQuestions[id] = true;
-      saveState(); renderMain(); toast('Question deleted.');
+      const s = curStu();
+      const dKey = state.studioScope === 'student' ? `${id}_s_${s.id}` : id;
+      state.deletedQuestions[dKey] = true;
+      saveState(); renderMain(); toast(state.studioScope === 'student' ? `Hidden for ${s.name}.` : 'Question deleted.');
     }
 
     function clearSectionQuestions(sec) {
       const s = curStu(), lvl = s.currentLevel || 'A1', num = curMeeting().num;
-      const sKey = sectionKey(sec, lvl, num);
+      const stuId = state.studioScope === 'student' ? s.id : '';
+      const sKey = sectionKey(sec, lvl, num, stuId);
       if (!state.clearedSections) state.clearedSections = {};
       state.clearedSections[sKey] = true;
-      if (sec === 'listen') state.customListening = (state.customListening || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
-      else if (sec === 'read') state.customReading = (state.customReading || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
-      else state.customGrammar = (state.customGrammar || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
-      saveState(); renderMain(); toast(`Cleared all ${sec} questions for M${num}.`);
+      if (stuId) {
+        if (sec === 'listen') state.customListening = (state.customListening || []).filter(x => !(x.level === lvl && Number(x.meeting) === num && x.studentId === stuId));
+        else if (sec === 'read') state.customReading = (state.customReading || []).filter(x => !(x.level === lvl && Number(x.meeting) === num && x.studentId === stuId));
+        else state.customGrammar = (state.customGrammar || []).filter(x => !(x.level === lvl && Number(x.meeting) === num && x.studentId === stuId));
+        toast(`Cleared ${sec} questions for ${s.name} only.`);
+      } else {
+        if (sec === 'listen') state.customListening = (state.customListening || []).filter(x => !(x.level === lvl && Number(x.meeting) === num && !x.studentId));
+        else if (sec === 'read') state.customReading = (state.customReading || []).filter(x => !(x.level === lvl && Number(x.meeting) === num && !x.studentId));
+        else state.customGrammar = (state.customGrammar || []).filter(x => !(x.level === lvl && Number(x.meeting) === num && !x.studentId));
+        toast(`Cleared all ${sec} questions for M${num}.`);
+      }
+      saveState(); renderMain();
     }
 
     function resetSectionQuestions(sec) {
       const s = curStu(), lvl = s.currentLevel || 'A1', num = curMeeting().num;
-      const sKey = sectionKey(sec, lvl, num);
+      const stuId = state.studioScope === 'student' ? s.id : '';
+      const sKey = sectionKey(sec, lvl, num, stuId);
       if (state.clearedSections) delete state.clearedSections[sKey];
       const prefix = `def_${sec === 'listen' ? 'l' : (sec === 'read' ? 'r' : 'g')}_${lvl}_m${num}_`;
+      const suffix = stuId ? `_s_${stuId}` : '';
       if (state.deletedQuestions) {
-        Object.keys(state.deletedQuestions).forEach(k => { if (k.startsWith(prefix)) delete state.deletedQuestions[k]; });
+        Object.keys(state.deletedQuestions).forEach(k => {
+          if (k.startsWith(prefix) && (!stuId || k.endsWith(suffix))) delete state.deletedQuestions[k];
+        });
       }
       if (state.questionOverrides) {
-        Object.keys(state.questionOverrides).forEach(k => { if (k.startsWith(prefix)) delete state.questionOverrides[k]; });
+        Object.keys(state.questionOverrides).forEach(k => {
+          if (k.startsWith(prefix) && (!stuId || k.endsWith(suffix))) delete state.questionOverrides[k];
+        });
       }
-      saveState(); renderMain(); toast(`Reset ${sec} questions to default!`);
+      saveState(); renderMain(); toast(stuId ? `Reset ${sec} questions for ${s.name}!` : `Reset ${sec} questions to default!`);
     }
 
-    /* Story Remove / Reset Helpers */
+    /* Story Remove / Reset & YouTube Helpers */
     function removeListenStory(lvl, num) {
-      const lKey = sectionKey('listen', lvl, num);
-      state.customListenStories = (state.customListenStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
+      const s = curStu();
+      const stuId = state.studioScope === 'student' ? s.id : '';
+      const lKey = sectionKey('listen', lvl, num, stuId);
+      state.customListenStories = (state.customListenStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num && (x.studentId || '') === stuId));
       if (!state.deletedListenStories) state.deletedListenStories = {};
       state.deletedListenStories[lKey] = true;
       listenChunk = 0;
-      saveState(); renderMain(); toast('Listening story removed.');
+      saveState(); renderMain(); toast(stuId ? `Listening story removed for ${s.name}.` : 'Listening story removed.');
     }
     function resetListenStory(lvl, num) {
-      const lKey = sectionKey('listen', lvl, num);
-      state.customListenStories = (state.customListenStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
+      const s = curStu();
+      const stuId = state.studioScope === 'student' ? s.id : '';
+      const lKey = sectionKey('listen', lvl, num, stuId);
+      state.customListenStories = (state.customListenStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num && (x.studentId || '') === stuId));
       if (state.deletedListenStories) delete state.deletedListenStories[lKey];
       listenChunk = 0;
-      saveState(); renderMain(); toast('Reset to default listening story!');
+      saveState(); renderMain(); toast(stuId ? `Reset listening story for ${s.name}!` : 'Reset to default listening story!');
     }
     function removeReadStory(lvl, num) {
-      const rKey = sectionKey('read', lvl, num);
-      state.customStories = (state.customStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
+      const s = curStu();
+      const stuId = state.studioScope === 'student' ? s.id : '';
+      const rKey = sectionKey('read', lvl, num, stuId);
+      state.customStories = (state.customStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num && (x.studentId || '') === stuId));
       if (!state.deletedReadStories) state.deletedReadStories = {};
       state.deletedReadStories[rKey] = true;
-      saveState(); renderMain(); toast('Reading story removed.');
+      saveState(); renderMain(); toast(stuId ? `Reading story removed for ${s.name}.` : 'Reading story removed.');
     }
     function resetReadStory(lvl, num) {
-      const rKey = sectionKey('read', lvl, num);
-      state.customStories = (state.customStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
+      const s = curStu();
+      const stuId = state.studioScope === 'student' ? s.id : '';
+      const rKey = sectionKey('read', lvl, num, stuId);
+      state.customStories = (state.customStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num && (x.studentId || '') === stuId));
       if (state.deletedReadStories) delete state.deletedReadStories[rKey];
-      saveState(); renderMain(); toast('Reset to default reading story!');
+      saveState(); renderMain(); toast(stuId ? `Reset reading story for ${s.name}!` : 'Reset to default reading story!');
+    }
+    function saveYouTubeLink(lvl, num) {
+      const url = (document.getElementById('ytUrlInput').value || '').trim();
+      if (!url) { toast('Please paste a YouTube link first.'); return; }
+      const id = parseYouTubeId(url);
+      if (!id) { toast('Invalid YouTube link. Try a youtube.com/watch?v=... or youtu.be/... URL.'); return; }
+      const s = curStu();
+      const stuId = state.studioScope === 'student' ? s.id : '';
+      const key = stuId ? `${lvl}_m${num}_s_${stuId}` : `${lvl}_m${num}`;
+      if (!state.customYouTube) state.customYouTube = {};
+      state.customYouTube[key] = url;
+      saveState(); renderMain();
+      toast(stuId ? `YouTube video saved for ${s.name}!` : 'YouTube video saved for entire level!');
+    }
+    function removeYouTubeLink(lvl, num) {
+      const s = curStu();
+      const stuId = state.studioScope === 'student' ? s.id : '';
+      const key = stuId ? `${lvl}_m${num}_s_${stuId}` : `${lvl}_m${num}`;
+      if (state.customYouTube) delete state.customYouTube[key];
+      saveState(); renderMain();
+      toast('YouTube video removed.');
     }
 
     /* MP3 Upload / Remove for Listening */
@@ -1954,7 +2124,7 @@
             const sp = curProg(st, st.currentLevel);
             const isActiveCard = !st.archived && st.id === s.id;
             return `
-              <div class="stu-card ${isActiveCard?'active':''} ${st.archived?'archived':''}" onclick="${st.archived ? '' : `state.activeStudentId='${st.id}';listenChunk=0;memCards=[];raceWord='';saveState();syncHeader();renderMain();`}">
+              <div class="stu-card ${isActiveCard?'active':''} ${st.archived?'archived':''}" onclick="${st.archived ? '' : `selectStudent('${st.id}');`}">
                 <div class="row between" style="gap:4px;">
                   <strong style="font-family:var(--font-serif);font-size:1.05rem;">${esc(st.name)}</strong>
                   ${st.archived ? `<span class="status-badge archived">Archived</span>` : ''}
@@ -2023,6 +2193,20 @@
           </div>
         </div>
 
+        ${m.youtubeId ? `
+          <div class="sub" style="margin-bottom:12px;padding:10px;">
+            <div style="position:relative;width:100%;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;">
+              <iframe
+                src="https://www.youtube.com/embed/${m.youtubeId}?rel=0"
+                title="Listening Video"
+                style="position:absolute;inset:0;width:100%;height:100%;border:0;"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+          </div>
+        ` : ''}
+
         ${audioMeta ? `
           <div class="sub gold" style="margin-bottom:12px;">
             <audio id="customAudioPlayer" controls style="width:100%;height:40px;"></audio>
@@ -2080,7 +2264,7 @@
       const customImg = state.customImages && state.customImages[imgKey];
       main.innerHTML = `
         <div class="section-head">
-          <h2>📖 Reading — ${m.emo} ${esc(m.title)}</h2>
+          <h2>📖 Reading — ${m.emo} ${esc(m.readTitle)}</h2>
           <div class="row">
             ${!m.readRemoved ? `<button class="pill sage" onclick="speak(document.getElementById('storyBody').textContent)">🔊 Read Story</button>` : ''}
           </div>
@@ -2091,7 +2275,7 @@
             <div>
               ${customImg
                 ? `<img src="${customImg}" alt="Story illustration" style="width:100%;max-height:220px;object-fit:cover;border-radius:16px;border:1.5px solid var(--border);" />`
-                : `<div class="story-emo">${m.emo}<div class="muted" style="font-size:0.9rem;margin-top:6px;">${esc(m.title)}</div></div>`
+                : `<div class="story-emo">${m.emo}<div class="muted" style="font-size:0.9rem;margin-top:6px;">${esc(m.readTitle)}</div></div>`
               }
             </div>
             <div class="story-box" id="storyBody">${esc(m.story)}</div>
@@ -2129,9 +2313,9 @@
         <div class="sub gold">
           <strong>Formula &amp; Quick Tip:</strong> ${g.tip}
           <div class="formula-box">
-            <div class="f-chip f-pos"><strong>(+) Positive:</strong><br/>${g.pos}</div>
-            <div class="f-chip f-neg"><strong>(−) Negative:</strong><br/>${g.neg}</div>
-            <div class="f-chip f-que"><strong>(?) Question:</strong><br/>${g.que}</div>
+            <div class="f-chip f-pos"><strong>(+) Positive:</strong><br/>${g.pos}<div style="margin-top:6px;font-style:italic;font-size:0.86rem;">e.g. "${g.exPos}"</div></div>
+            <div class="f-chip f-neg"><strong>(−) Negative:</strong><br/>${g.neg}<div style="margin-top:6px;font-style:italic;font-size:0.86rem;">e.g. "${g.exNeg}"</div></div>
+            <div class="f-chip f-que"><strong>(?) Question:</strong><br/>${g.que}<div style="margin-top:6px;font-style:italic;font-size:0.86rem;">e.g. "${g.exQue}"</div></div>
           </div>
         </div>
         <div style="margin:12px 0 8px;"><strong>Questions (${m.gramQs.length})</strong></div>
@@ -2150,7 +2334,7 @@
         return `
           <div class="q-card">
             <div class="q-head">
-              <div style="font-weight:700;color:var(--forest);">${esc(item.q)} ${item.isCustom ? '<span class="status-badge active" style="font-size:0.68rem;">Custom</span>' : ''}</div>
+              <div style="font-weight:700;color:var(--forest);">${esc(item.q)} ${item.isCustom ? `<span class="status-badge ${item.studentId?'archived':'active'}" style="font-size:0.68rem;">${item.studentId ? 'Student Only' : 'Custom'}</span>` : ''}</div>
 
             </div>
             <div class="opt-grid">
@@ -2394,6 +2578,18 @@
         const aKey = `${lvl}_m${m.num}`;
         const audioMeta = state.customAudioMeta && state.customAudioMeta[aKey];
         sb.innerHTML = `
+          ${renderScopeToggle('Save Listening Story / YouTube to')}
+          <div class="sub blue" style="margin-bottom:12px;display:grid;gap:8px;">
+            <div class="row between">
+              <strong>🎬 YouTube Video Link (optional)</strong>
+              ${m.youtubeId ? `<button class="mini-btn del" onclick="removeYouTubeLink('${lvl}', ${m.num})">🗑️ Remove Video</button>` : ''}
+            </div>
+            <div class="row">
+              <input id="ytUrlInput" class="field" style="flex:1;" placeholder="Paste YouTube link (e.g. https://youtu.be/...)" value="${esc(m.youtubeUrl)}" />
+              <button class="pill forest" onclick="saveYouTubeLink('${lvl}', ${m.num})">💾 Save Video</button>
+            </div>
+            <div class="muted" style="font-size:0.82rem;">${m.youtubeId ? '✅ Video linked! It appears at the top of the Listening tab.' : 'Paste any YouTube link to embed the video right on the Listening tab and write your own questions below.'}</div>
+          </div>
           <div class="sub gold" style="margin-bottom:12px;">
             <div class="row between">
               <strong>🎵 Custom Audio File (MP3 / M4A / WAV)</strong>
@@ -2429,6 +2625,7 @@
       } else if (studioSection === 'story') {
         const imgKey = `${lvl}_m${m.num}`;
         sb.innerHTML = `
+          ${renderScopeToggle('Save Reading Story to')}
           <div class="sub" style="display:grid;gap:10px;">
             <div class="row between">
               <strong>Custom Reading Story (${LEVEL_META[lvl].short} • Meeting ${m.num})</strong>
@@ -2438,6 +2635,7 @@
                 <button class="mini-btn arch" onclick="resetReadStory('${lvl}', ${m.num})">↺ Reset to Default Story</button>
               </div>
             </div>
+            <input id="csTitle" class="field" placeholder="Reading story title..." value="${esc(m.readTitle)}" />
             <textarea id="csText" class="field" rows="5" placeholder="Write or paste your custom reading story here...">${esc(m.story)}</textarea>
             <button class="pill forest" onclick="saveCustomStory('${lvl}', ${m.num})">💾 Save Reading Story</button>
           </div>
@@ -2457,6 +2655,7 @@
         const list = studioSection === 'listen' ? m.listenQs : (studioSection === 'read' ? m.readQs : m.gramQs);
         const label = studioSection === 'listen' ? 'Listening' : (studioSection === 'read' ? 'Reading' : 'Grammar');
         sb.innerHTML = `
+          ${renderScopeToggle('Apply Question Changes to')}
           <div class="sub">
             <div class="row between" style="margin-bottom:10px;">
               <strong>Manage ${label} Questions (${list.length})</strong>
@@ -2525,21 +2724,26 @@
       const title = (document.getElementById('clsTitle').value || '').trim();
       const text = (document.getElementById('clsText').value || '').trim();
       if (!text) { toast('Please paste story text first.'); return; }
-      const lKey = sectionKey('listen', lvl, num);
+      const s = curStu();
+      const stuId = state.studioScope === 'student' ? s.id : '';
+      const lKey = sectionKey('listen', lvl, num, stuId);
       if (state.deletedListenStories) delete state.deletedListenStories[lKey];
-      state.customListenStories = (state.customListenStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
-      state.customListenStories.push({ level: lvl, meeting: num, title, text });
+      state.customListenStories = (state.customListenStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num && (x.studentId || '') === stuId));
+      state.customListenStories.push({ level: lvl, meeting: num, studentId: stuId, title, text });
       listenChunk = 0;
-      saveState(); toast('Listening story saved & chunked!');
+      saveState(); toast(stuId ? `Listening story saved for ${s.name} only!` : 'Listening story saved for entire level!');
     }
     function saveCustomStory(lvl, num) {
+      const title = (document.getElementById('csTitle').value || '').trim();
       const text = (document.getElementById('csText').value || '').trim();
-      if (!text) return;
-      const rKey = sectionKey('read', lvl, num);
+      if (!text) { toast('Please write story text first.'); return; }
+      const s = curStu();
+      const stuId = state.studioScope === 'student' ? s.id : '';
+      const rKey = sectionKey('read', lvl, num, stuId);
       if (state.deletedReadStories) delete state.deletedReadStories[rKey];
-      state.customStories = (state.customStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num));
-      state.customStories.push({ level: lvl, meeting: num, text });
-      saveState(); toast('Custom reading story saved!');
+      state.customStories = (state.customStories || []).filter(x => !(x.level === lvl && Number(x.meeting) === num && (x.studentId || '') === stuId));
+      state.customStories.push({ level: lvl, meeting: num, studentId: stuId, title, text });
+      saveState(); toast(stuId ? `Reading story saved for ${s.name} only!` : 'Reading story saved for entire level!');
     }
     function saveCustomWheel() {
       const text = (document.getElementById('cwText').value || '').trim();
@@ -2579,14 +2783,14 @@
         </div>
         <div style="border:1.5px solid var(--border);border-radius:14px;padding:18px;background:#fff;">
           <h2 style="margin:0;font-family:var(--font-serif);color:var(--forest);">Linguelle — English Studio Worksheet</h2>
-          <p class="muted" style="margin:4px 0 12px;">Student: <strong>${esc(s.name)}</strong> &nbsp;|&nbsp; Level: <strong>${LEVEL_META[lvl].label}</strong> &nbsp;|&nbsp; Meeting <strong>${m.num}</strong>: ${m.emo} ${esc(m.title)}</p>
+          <p class="muted" style="margin:4px 0 12px;">Student: <strong>${esc(s.name)}</strong> &nbsp;|&nbsp; Level: <strong>${LEVEL_META[lvl].label}</strong> &nbsp;|&nbsp; Meeting <strong>${m.num}</strong>: ${m.emo} ${esc(m.readTitle)}</p>
           <hr style="border:none;border-top:1px solid #ccc;margin:10px 0;" />
           <h3 style="font-family:var(--font-serif);margin:10px 0 6px;">1. Reading Story</h3>
           <p style="font-family:var(--font-serif);font-size:1.05rem;">${esc(m.story || '—')}</p>
           <h3 style="font-family:var(--font-serif);margin:12px 0 6px;">2. Key Vocabulary</h3>
           <p style="margin:0;">${m.vocab.map(v => `${esc(v.e)} <strong>${esc(v.w)}</strong>`).join(' &nbsp;•&nbsp; ')}</p>
           <h3 style="font-family:var(--font-serif);margin:12px 0 6px;">3. Grammar Focus — ${g.name}</h3>
-          <p style="margin:0;"><strong>(+)</strong> ${g.pos} &nbsp;|&nbsp; <strong>(−)</strong> ${g.neg} &nbsp;|&nbsp; <strong>(?)</strong> ${g.que}</p>
+          <p style="margin:0;"><strong>(+)</strong> ${g.pos} (<em>${g.exPos}</em>) &nbsp;|&nbsp; <strong>(−)</strong> ${g.neg} (<em>${g.exNeg}</em>) &nbsp;|&nbsp; <strong>(?)</strong> ${g.que} (<em>${g.exQue}</em>)</p>
           <h3 style="font-family:var(--font-serif);margin:12px 0 6px;">4. Practice Questions</h3>
           <ol>${m.readQs.slice(0,5).map(x=>`<li style="margin-bottom:6px;">${esc(x.q)}</li>`).join('')}</ol>
           <h3 style="font-family:var(--font-serif);margin:12px 0 6px;">5. Writing Lines</h3>
