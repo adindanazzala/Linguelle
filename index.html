@@ -897,6 +897,63 @@
       color: var(--forest);
     }
 
+    .sl-board-grid.size-100 {
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+    }
+    .sl-board-grid.size-100 .sl-cell {
+      min-height: 46px;
+      padding: 2px;
+      border-radius: 9px;
+      border-width: 1.5px;
+    }
+    .sl-board-grid.size-100 .sl-cell-num {
+      font-size: 0.58rem;
+      top: 2px;
+      left: 3px;
+    }
+    .sl-board-grid.size-100 .sl-cell-arrow {
+      font-size: 0.5rem;
+      top: 1px;
+      right: 3px;
+    }
+    .sl-board-grid.size-100 .sl-cell-icon {
+      font-size: 0.92rem;
+      margin-top: 8px;
+    }
+    .sl-board-grid.size-100 .sl-cell-label {
+      display: none;
+    }
+    .sl-board-grid.size-100 .sl-pawn {
+      font-size: 1.05rem;
+    }
+    .sl-team-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 6px;
+      border-radius: 10px;
+      border: 1.5px solid #e0d8c4;
+      background: #faf6eb;
+      font-size: 0.78rem;
+      margin-bottom: 5px;
+    }
+    .sl-team-row.active-turn {
+      background: #e6f2e2;
+      border-color: var(--forest);
+      box-shadow: 0 0 0 2px #d99e4e;
+    }
+    .sl-team-name {
+      width: 68px;
+      border: none;
+      background: transparent;
+      font-weight: 800;
+      font-size: 0.76rem;
+      color: var(--forest);
+      outline: none;
+      padding: 1px 2px;
+    }
+
     /* Modals & Toast */
     .modal-bg {
       position: fixed;
@@ -1169,39 +1226,72 @@
 
   <!-- ===== BOARD GAME CHALLENGE MODAL ===== -->
   <div class="modal-bg" id="boardModal">
-    <div class="modal" style="text-align:center;">
-      <h2 style="margin:0 0 8px;font-family:var(--font-serif);">🎲 Mini Challenge Card</h2>
-      <div class="sub gold" id="boardChallengeText" style="font-size:1.1rem;font-weight:700;"></div>
-      <div class="row" style="justify-content:center;margin-top:12px;">
+    <div class="modal" style="text-align:center;max-width:500px;">
+      <div class="row between" style="margin-bottom:6px;">
+        <span class="status-badge active" id="boardChallengeTopic">✨ General</span>
+        <button class="mini-btn" onclick="closeModal('boardModal')">✖</button>
+      </div>
+      <h2 style="margin:4px 0 10px;font-family:var(--font-serif);">🎲 Mini Challenge Card</h2>
+      <div class="sub gold" id="boardChallengeText" style="font-size:1.12rem;font-weight:800;color:var(--forest);"></div>
+      <div id="boardChallengeAnswerWrap" style="display:none;margin-top:8px;">
+        <div class="sub sage" id="boardChallengeAnswer" style="font-size:0.92rem;font-style:italic;"></div>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:12px;gap:8px;">
         <button class="pill sage" onclick="speak(document.getElementById('boardChallengeText').textContent)">🔊 Read Aloud</button>
-        <button class="pill forest" onclick="closeModal('boardModal');addStars(1);toast('Done! +1 Star!');">✅ Done! (+1 Star)</button>
+        <button class="pill" id="btnShowCardAns" style="display:none;" onclick="toggleCardAnswer()">💡 Show Hint</button>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:10px;gap:8px;">
+        <button class="pill gold-solid" onclick="completeCardChallenge(true)">✅ Correct! (+1 Star)</button>
+        <button class="pill" onclick="completeCardChallenge(false)">↻ Next Turn</button>
       </div>
     </div>
   </div>
 
-  <!-- ===== CUSTOM CHALLENGE CARDS MODAL (SNAKES & LADDERS / BOARD RACE) ===== -->
+  <!-- ===== CUSTOM CHALLENGE QUESTIONS & CARDS MODAL ===== -->
   <div class="modal-bg" id="challengeCardsModal">
-    <div class="modal" style="max-width:540px;">
+    <div class="modal" style="max-width:600px;max-height:90vh;overflow-y:auto;">
       <div class="row between" style="margin-bottom:10px;">
-        <h3 style="margin:0;font-family:var(--font-serif);">🃏 Custom Challenge Cards</h3>
+        <h3 style="margin:0;font-family:var(--font-serif);">🃏 Customize Challenge Cards &amp; Questions</h3>
         <button class="pill" onclick="closeModal('challengeCardsModal')">✖</button>
       </div>
       <div class="row between" style="padding:8px 12px;border-radius:12px;background:var(--bg-paper);border:1.5px dashed var(--sage);margin-bottom:10px;">
-        <span class="muted" style="font-size:0.84rem;"><strong>Card Deck Source:</strong></span>
+        <span class="muted" style="font-size:0.84rem;"><strong>Deck Source:</strong></span>
         <div class="row" style="gap:6px;">
-          <button type="button" class="mini-btn" id="btnDeckMix" onclick="setChallengeDeckMode(false)">🔀 Mix with Meeting Qs</button>
+          <button type="button" class="mini-btn" id="btnDeckMix" onclick="setChallengeDeckMode(false)">🔀 Mix Built-in + Custom</button>
           <button type="button" class="mini-btn" id="btnDeckCustom" onclick="setChallengeDeckMode(true)">🃏 Custom Cards Only</button>
         </div>
       </div>
-      <div class="row" style="margin-bottom:10px;align-items:stretch;">
-        <input type="text" id="newChallengeInput" class="field" placeholder="e.g. Say 3 things in your backpack!" style="flex:1;" onkeydown="if(event.key==='Enter')addCustomChallenge();" />
-        <button class="pill forest" onclick="addCustomChallenge()">+ Add</button>
+
+      <div style="display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--surface-sage);border:1.5px solid var(--sage);margin-bottom:12px;">
+        <strong style="font-size:0.85rem;color:var(--forest);">+ Add New Challenge Card / Question</strong>
+        <div class="grid-2" style="gap:8px;">
+          <select id="newChallengeType" class="field" style="min-height:36px;padding:4px 8px;">
+            <option value="challenge">⭐ Challenge</option>
+            <option value="speaking">💬 Speaking</option>
+            <option value="question">📖 Question</option>
+          </select>
+          <select id="newChallengeTopic" class="field" style="min-height:36px;padding:4px 8px;">
+            <option value="General">✨ General</option>
+            <option value="Daily Life">🏠 Daily Life</option>
+            <option value="Animals">🐾 Animals &amp; Nature</option>
+            <option value="Food">🍎 Food &amp; Drinks</option>
+            <option value="School">📚 School &amp; Hobbies</option>
+            <option value="Grammar">🧩 Grammar</option>
+          </select>
+        </div>
+        <input type="text" id="newChallengeInput" class="field" placeholder="Question or prompt (e.g. Say 3 things in your backpack!)" onkeydown="if(event.key==='Enter')addCustomChallenge();" />
+        <div class="row" style="gap:8px;">
+          <input type="text" id="newChallengeAnswer" class="field" style="flex:1;" placeholder="Optional sample answer / hint (for teachers)" onkeydown="if(event.key==='Enter')addCustomChallenge();" />
+          <button class="pill forest" onclick="addCustomChallenge()">+ Add Card</button>
+        </div>
       </div>
-      <div id="challengeCardsList" style="display:grid;gap:6px;max-height:260px;overflow-y:auto;margin-bottom:12px;"></div>
+
+      <div id="challengeCardsList" style="display:grid;gap:8px;max-height:260px;overflow-y:auto;margin-bottom:12px;"></div>
+
       <div class="row between">
-        <button class="mini-btn del" onclick="clearCustomChallenges()">🗑️ Clear Custom</button>
+        <button class="mini-btn del" onclick="clearCustomChallenges()">🗑️ Clear All Custom</button>
         <div class="row">
-          <button class="pill sage" onclick="closeModal('challengeCardsModal');openSnakeChallenge();">🎲 Draw Card</button>
+          <button class="pill sage" onclick="closeModal('challengeCardsModal');openSnakeChallenge('challenge');">🎲 Test Draw</button>
           <button class="pill" onclick="closeModal('challengeCardsModal')">Done</button>
         </div>
       </div>
@@ -2401,18 +2491,91 @@
     /* Local UI States */
     let listenChunk = 0, quizMarks = {}, wheelRot = 0, wheelPrompt = WHEEL_BASE[0], shuffleSeed = 1;
     let gameMode = 'snakes', memCards = [], memOpen = [], boardPos = 1, raceWord = '', studioSection = 'students';
-    const SL_TOTAL = 42;
-    const SL_LADDERS = { 3: 11, 16: 27, 22: 34, 29: 39 };
-    const SL_SNAKES  = { 14: 4, 24: 10, 32: 19, 41: 28 };
+    const SL_LADDERS_42  = { 3: 11, 16: 27, 22: 34, 29: 39 };
+    const SL_SNAKES_42   = { 14: 4, 24: 10, 32: 19, 41: 28 };
+    const SL_LADDERS_100 = { 4: 14, 9: 31, 20: 38, 28: 84, 40: 59, 51: 67, 63: 81, 71: 91 };
+    const SL_SNAKES_100  = { 17: 7, 54: 34, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 99: 78 };
+
     const SL_ANIMALS = [
       { id: 'frog',  emo: '🐸', name: 'Frog' },
       { id: 'chick', emo: '🐥', name: 'Chick' },
       { id: 'cat',   emo: '🐱', name: 'Cat' },
       { id: 'dog',   emo: '🐶', name: 'Puppy' }
     ];
-    let slMode = 'bot', slPos = [1, 1], slTurn = 0, slDice = '🎲', slRolling = false;
-    let slAvatars = [0, 1]; // index into SL_ANIMALS
-    let slMsg = 'Pick your animal & tap Roll!', slWinner = null;
+
+    const SL_TOPICS = ['All', 'Daily Life', 'Animals', 'Food', 'School', 'Grammar', 'General'];
+
+    const SL_QUESTION_BANK = [
+      // Daily Life
+      { topic: 'Daily Life', type: 'speaking', text: 'What time do you wake up in the morning?', answer: 'Sample: I wake up at 6:30 a.m.' },
+      { topic: 'Daily Life', type: 'speaking', text: 'Name 3 things you do before going to bed.', answer: 'Sample: Brush teeth, read a book, sleep.' },
+      { topic: 'Daily Life', type: 'question', text: 'What is the opposite of "early"?', answer: 'Late.' },
+      { topic: 'Daily Life', type: 'challenge', text: 'Say 3 sentences about your favorite room at home!', answer: 'Mention what is in the room and why you like it.' },
+      { topic: 'Daily Life', type: 'question', text: 'Complete: "I brush my ___ every morning."', answer: 'teeth' },
+      { topic: 'Daily Life', type: 'speaking', text: 'What do you like to do on a rainy Sunday?', answer: 'Sample: I like to drink tea and watch a movie.' },
+      // Animals
+      { topic: 'Animals', type: 'challenge', text: 'Name 3 animals that can swim in the water!', answer: 'Sample: Fish, dolphin, frog, duck.' },
+      { topic: 'Animals', type: 'question', text: 'Which animal is taller: a giraffe or a lion?', answer: 'A giraffe.' },
+      { topic: 'Animals', type: 'speaking', text: 'If you could have any pet, which animal would you choose and why?', answer: 'Sample: A cat because it is soft and cute.' },
+      { topic: 'Animals', type: 'question', text: 'True or False: Penguins can fly in the sky.', answer: 'False! They swim very well instead.' },
+      { topic: 'Animals', type: 'challenge', text: 'Spell the word "ELEPHANT" out loud!', answer: 'E - L - E - P - H - A - N - T' },
+      { topic: 'Animals', type: 'speaking', text: 'Describe a frog using 3 English words.', answer: 'Sample: Green, small, jumpy!' },
+      // Food
+      { topic: 'Food', type: 'speaking', text: 'What is your favorite breakfast food?', answer: 'Sample: I love pancakes with honey.' },
+      { topic: 'Food', type: 'challenge', text: 'Name 2 fruits that are red and 2 fruits that are yellow!', answer: 'Red: apple, strawberry. Yellow: banana, mango.' },
+      { topic: 'Food', type: 'question', text: 'Is a carrot a fruit or a vegetable?', answer: 'A vegetable.' },
+      { topic: 'Food', type: 'speaking', text: 'Say a polite sentence to order a drink at a café.', answer: 'Sample: May I have an iced tea, please?' },
+      { topic: 'Food', type: 'question', text: 'What is the opposite of "sweet"?', answer: 'Sour (or bitter / salty).' },
+      { topic: 'Food', type: 'challenge', text: 'Name 3 foods you would bring on a picnic!', answer: 'Sample: Sandwiches, fruit, juice, cookies.' },
+      // School
+      { topic: 'School', type: 'speaking', text: 'What is your favorite school subject and why?', answer: 'Sample: English because I like learning new words.' },
+      { topic: 'School', type: 'challenge', text: 'Name 4 things inside your backpack or pencil case!', answer: 'Sample: Pen, pencil, ruler, eraser, notebook.' },
+      { topic: 'School', type: 'question', text: 'Where do students borrow books to read?', answer: 'In the library.' },
+      { topic: 'School', type: 'speaking', text: 'Tell a friend 2 good tips for studying English.', answer: 'Sample: Practice every day and read short stories.' },
+      { topic: 'School', type: 'question', text: 'What is the plural of "child"?', answer: 'Children.' },
+      { topic: 'School', type: 'challenge', text: 'Count backwards from 15 to 1 in English!', answer: '15, 14, 13 ... 1!' },
+      // Grammar
+      { topic: 'Grammar', type: 'question', text: 'Choose the right verb: "She ___ to school every day." (go / goes)', answer: 'goes' },
+      { topic: 'Grammar', type: 'question', text: 'Change to past tense: "Yesterday I eat rice."', answer: 'Yesterday I ate rice.' },
+      { topic: 'Grammar', type: 'question', text: 'Fix the sentence: "They is playing in the park."', answer: 'They are playing in the park.' },
+      { topic: 'Grammar', type: 'challenge', text: 'Make a sentence using the word "because"!', answer: 'Sample: I am happy because it is Friday.' },
+      { topic: 'Grammar', type: 'question', text: 'Which word is correct? "Do / Does he like apples?"', answer: 'Does' },
+      { topic: 'Grammar', type: 'challenge', text: 'Make a question using "Can I...?"', answer: 'Sample: Can I open the window, please?' },
+      // General
+      { topic: 'General', type: 'speaking', text: 'Describe your best friend in 2 sentences.', answer: 'Sample: She is kind and funny.' },
+      { topic: 'General', type: 'challenge', text: 'Say 3 words that start with the letter S!', answer: 'Sample: Sun, smile, star.' },
+      { topic: 'General', type: 'speaking', text: 'What makes you feel happy today?', answer: 'Any honest English sentence!' },
+      { topic: 'General', type: 'challenge', text: 'Say the days of the week from Monday to Sunday!', answer: 'Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.' }
+    ];
+
+    let slMode = 'bot';          // 'bot' | '2p' | '3p' | '4p'
+    let slBoardSize = 42;        // 42 | 100
+    let slTopicFilter = 'All';
+    let slPos = [1, 1, 1, 1];
+    let slTurn = 0;
+    let slDice = '🎲';
+    let slRolling = false;
+    let slAvatars = [0, 1, 2, 3]; // indices into SL_ANIMALS
+    let slTeamNames = ['', 'Lingu Bot', 'Player 3', 'Player 4'];
+    let slMsg = 'Pick your animal, board size & tap Roll!';
+    let slWinner = null;
+
+    function getSlPlayerCount() {
+      if (slMode === '3p') return 3;
+      if (slMode === '4p') return 4;
+      return 2;
+    }
+    function getSlLadders() { return slBoardSize === 100 ? SL_LADDERS_100 : SL_LADDERS_42; }
+    function getSlSnakes()  { return slBoardSize === 100 ? SL_SNAKES_100  : SL_SNAKES_42; }
+    function getSlName(idx) {
+      if (idx === 0) {
+        const s = curStu();
+        return slTeamNames[0] || (s ? s.name : 'Student');
+      }
+      if (idx === 1 && slMode === 'bot') return 'Lingu Bot';
+      if (idx === 1 && slMode !== 'bot') return slTeamNames[1] && slTeamNames[1] !== 'Lingu Bot' ? slTeamNames[1] : 'Player 2';
+      return slTeamNames[idx] || `Player ${idx + 1}`;
+    }
 
     function renderMain() {
       const main = document.getElementById('mainArea');
@@ -2755,7 +2918,7 @@
 
     function getSlTileType(num) {
       if (num === 1) return 'start';
-      if (num === SL_TOTAL) return 'finish';
+      if (num === slBoardSize) return 'finish';
       const pattern = ['speaking', 'challenge', 'question', 'safe'];
       return pattern[(num - 2) % pattern.length];
     }
@@ -2768,8 +2931,30 @@
       return                           { icon: '🏡', label: 'Safe Zone' };
     }
     function setSlAvatar(animalIdx) {
-      slAvatars[0] = animalIdx;
-      if (slAvatars[1] === animalIdx) slAvatars[1] = (animalIdx + 1) % SL_ANIMALS.length;
+      const target = slTurn === 0 || slMode === 'bot' ? 0 : slTurn;
+      const prevOwner = slAvatars.indexOf(animalIdx);
+      if (prevOwner !== -1 && prevOwner !== target) {
+        const tmp = slAvatars[target];
+        slAvatars[target] = animalIdx;
+        slAvatars[prevOwner] = tmp;
+      } else {
+        slAvatars[target] = animalIdx;
+      }
+      renderMain();
+    }
+    function setSlBoardSize(sz) {
+      slBoardSize = sz === 100 ? 100 : 42;
+      resetSnakes();
+    }
+    function setSlMode(mode) {
+      slMode = mode;
+      if (mode === 'bot') slTeamNames[1] = 'Lingu Bot';
+      else if (slTeamNames[1] === 'Lingu Bot') slTeamNames[1] = 'Player 2';
+      resetSnakes();
+    }
+    function setSlTopic(topic) {
+      slTopicFilter = topic;
+      toast(`Topic filter: ${topic}`);
       renderMain();
     }
     function drawSnakesLaddersSVG() {
@@ -2787,26 +2972,29 @@
         return { x: r.left - wRect.left + r.width / 2, y: r.top - wRect.top + r.height / 2 };
       };
 
+      const is100 = slBoardSize === 100;
       let markup = '';
+
       // Draw wooden ladders
-      Object.entries(SL_LADDERS).forEach(([from, to]) => {
+      Object.entries(getSlLadders()).forEach(([from, to]) => {
         const p1 = centerOf(Number(from));
         const p2 = centerOf(Number(to));
         if (!p1 || !p2) return;
         const dx = p2.x - p1.x, dy = p2.y - p1.y;
         const len = Math.hypot(dx, dy) || 1;
-        const nx = (-dy / len) * 7, ny = (dx / len) * 7;
-        const rungs = Math.max(4, Math.floor(len / 22));
-        markup += `<g opacity="0.88">`;
-        markup += `<line x1="${p1.x+nx}" y1="${p1.y+ny}" x2="${p2.x+nx}" y2="${p2.y+ny}" stroke="#9b6c3a" stroke-width="5" stroke-linecap="round"/>`;
-        markup += `<line x1="${p1.x-nx}" y1="${p1.y-ny}" x2="${p2.x-nx}" y2="${p2.y-ny}" stroke="#9b6c3a" stroke-width="5" stroke-linecap="round"/>`;
-        markup += `<line x1="${p1.x+nx}" y1="${p1.y+ny}" x2="${p2.x+nx}" y2="${p2.y+ny}" stroke="#c9965b" stroke-width="2" stroke-linecap="round"/>`;
-        markup += `<line x1="${p1.x-nx}" y1="${p1.y-ny}" x2="${p2.x-nx}" y2="${p2.y-ny}" stroke="#c9965b" stroke-width="2" stroke-linecap="round"/>`;
+        const spread = is100 ? 5 : 7;
+        const nx = (-dy / len) * spread, ny = (dx / len) * spread;
+        const rungs = Math.max(4, Math.floor(len / (is100 ? 18 : 22)));
+        markup += `<g opacity="0.86">`;
+        markup += `<line x1="${p1.x+nx}" y1="${p1.y+ny}" x2="${p2.x+nx}" y2="${p2.y+ny}" stroke="#9b6c3a" stroke-width="${is100?4:5}" stroke-linecap="round"/>`;
+        markup += `<line x1="${p1.x-nx}" y1="${p1.y-ny}" x2="${p2.x-nx}" y2="${p2.y-ny}" stroke="#9b6c3a" stroke-width="${is100?4:5}" stroke-linecap="round"/>`;
+        markup += `<line x1="${p1.x+nx}" y1="${p1.y+ny}" x2="${p2.x+nx}" y2="${p2.y+ny}" stroke="#c9965b" stroke-width="1.8" stroke-linecap="round"/>`;
+        markup += `<line x1="${p1.x-nx}" y1="${p1.y-ny}" x2="${p2.x-nx}" y2="${p2.y-ny}" stroke="#c9965b" stroke-width="1.8" stroke-linecap="round"/>`;
         for (let i = 1; i <= rungs; i++) {
           const t = i / (rungs + 1);
           const rx = p1.x + dx * t, ry = p1.y + dy * t;
-          markup += `<line x1="${rx+nx}" y1="${ry+ny}" x2="${rx-nx}" y2="${ry-ny}" stroke="#86582a" stroke-width="4" stroke-linecap="round"/>`;
-          markup += `<line x1="${rx+nx}" y1="${ry+ny}" x2="${rx-nx}" y2="${ry-ny}" stroke="#d8a86d" stroke-width="1.5" stroke-linecap="round"/>`;
+          markup += `<line x1="${rx+nx}" y1="${ry+ny}" x2="${rx-nx}" y2="${ry-ny}" stroke="#86582a" stroke-width="${is100?3:4}" stroke-linecap="round"/>`;
+          markup += `<line x1="${rx+nx}" y1="${ry+ny}" x2="${rx-nx}" y2="${ry-ny}" stroke="#d8a86d" stroke-width="1.2" stroke-linecap="round"/>`;
         }
         markup += `</g>`;
       });
@@ -2818,30 +3006,28 @@
         { body: '#b092d9', stripe: '#7d5db0' },
         { body: '#f2a663', stripe: '#c97834' }
       ];
-      Object.entries(SL_SNAKES).forEach(([head, tail], idx) => {
+      Object.entries(getSlSnakes()).forEach(([head, tail], idx) => {
         const p1 = centerOf(Number(head));
         const p2 = centerOf(Number(tail));
         if (!p1 || !p2) return;
         const col = snakeColors[idx % snakeColors.length];
         const mx = (p1.x + p2.x) / 2;
         const my = (p1.y + p2.y) / 2;
-        const bend = idx % 2 === 0 ? 34 : -34;
+        const bend = idx % 2 === 0 ? (is100 ? 22 : 34) : (is100 ? -22 : -34);
         const cx1 = (p1.x + mx) / 2 + bend;
         const cy1 = (p1.y + my) / 2 - bend * 0.4;
         const cx2 = (p2.x + mx) / 2 - bend;
         const cy2 = (p2.y + my) / 2 + bend * 0.4;
         const d = `M ${p1.x} ${p1.y} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${p2.x} ${p2.y}`;
-        markup += `<g opacity="0.9">`;
-        markup += `<path d="${d}" fill="none" stroke="${col.stripe}" stroke-width="13" stroke-linecap="round"/>`;
-        markup += `<path d="${d}" fill="none" stroke="${col.body}" stroke-width="9" stroke-linecap="round"/>`;
-        markup += `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 10" stroke-linecap="round" opacity="0.6"/>`;
-        // Cute snake head at p1
-        markup += `<circle cx="${p1.x}" cy="${p1.y}" r="10.5" fill="${col.body}" stroke="${col.stripe}" stroke-width="2.5"/>`;
-        markup += `<circle cx="${p1.x-3.5}" cy="${p1.y-2.5}" r="2.2" fill="#232323"/>`;
-        markup += `<circle cx="${p1.x+3.5}" cy="${p1.y-2.5}" r="2.2" fill="#232323"/>`;
-        markup += `<circle cx="${p1.x-3}" cy="${p1.y-3}" r="0.8" fill="#ffffff"/>`;
-        markup += `<circle cx="${p1.x+4}" cy="${p1.y-3}" r="0.8" fill="#ffffff"/>`;
-        markup += `<path d="M ${p1.x-3} ${p1.y+3.5} Q ${p1.x} ${p1.y+6} ${p1.x+3} ${p1.y+3.5}" fill="none" stroke="#4f2d2d" stroke-width="1.5" stroke-linecap="round"/>`;
+        const hr = is100 ? 8 : 10.5;
+        markup += `<g opacity="0.88">`;
+        markup += `<path d="${d}" fill="none" stroke="${col.stripe}" stroke-width="${is100?10:13}" stroke-linecap="round"/>`;
+        markup += `<path d="${d}" fill="none" stroke="${col.body}" stroke-width="${is100?6.5:9}" stroke-linecap="round"/>`;
+        markup += `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="3 9" stroke-linecap="round" opacity="0.6"/>`;
+        markup += `<circle cx="${p1.x}" cy="${p1.y}" r="${hr}" fill="${col.body}" stroke="${col.stripe}" stroke-width="2.2"/>`;
+        markup += `<circle cx="${p1.x-hr*0.32}" cy="${p1.y-hr*0.22}" r="${is100?1.6:2.2}" fill="#232323"/>`;
+        markup += `<circle cx="${p1.x+hr*0.32}" cy="${p1.y-hr*0.22}" r="${is100?1.6:2.2}" fill="#232323"/>`;
+        markup += `<path d="M ${p1.x-hr*0.28} ${p1.y+hr*0.32} Q ${p1.x} ${p1.y+hr*0.58} ${p1.x+hr*0.28} ${p1.y+hr*0.32}" fill="none" stroke="#4f2d2d" stroke-width="1.4" stroke-linecap="round"/>`;
         markup += `</g>`;
       });
 
@@ -2865,36 +3051,42 @@
       if (gameMode === 'snakes') {
         const s = curStu();
         const p = curProg(s, s.currentLevel || 'A1');
-        const p1Name = s ? s.name : 'Student';
-        const p2Name = slMode === 'bot' ? 'Lingu Bot' : 'Teacher / P2';
-        const p1Emo = SL_ANIMALS[slAvatars[0]].emo;
-        const p2Emo = SL_ANIMALS[slAvatars[1]].emo;
+        const pCount = getSlPlayerCount();
+        const cols = slBoardSize === 100 ? 10 : 7;
+        const numRows = slBoardSize === 100 ? 10 : 6;
         const customCount = (state.customChallenges || []).length;
         const starFill = Math.min(5, (p.stars || 0) % 6 || (p.stars > 0 ? 5 : 0));
 
-        // 6 rows x 7 columns = 42 tiles, zig-zag from bottom-left (1) to top-left (42)
-        const rows = [];
-        for (let r = 5; r >= 0; r--) {
+        // Zig-zag board rows from bottom-left (1) to top row (max)
+        const cells = [];
+        for (let r = numRows - 1; r >= 0; r--) {
           const rowNums = [];
-          for (let c = 0; c < 7; c++) rowNums.push(r * 7 + c + 1);
+          for (let c = 0; c < cols; c++) rowNums.push(r * cols + c + 1);
           if (r % 2 === 1) rowNums.reverse();
-          rows.push(...rowNums);
+          cells.push(...rowNums);
         }
+
+        const laddersSummary = Object.entries(getSlLadders()).map(([a,b])=>`${a}→${b}`).join(' • ');
+        const snakesSummary  = Object.entries(getSlSnakes()).map(([a,b])=>`${a}→${b}`).join(' • ');
 
         gb.innerHTML = `
           <div class="sl-arena">
-            <div class="sl-ribbon">🎲 Lingu’s Snakes &amp; Ladders English Challenge! ✨</div>
+            <div class="sl-ribbon">🎲 Snakes &amp; Ladders: English Adventure! ✨</div>
 
             <div class="sl-top-controls">
-              <div class="row" style="gap:6px;">
-                <button class="mini-btn ${slMode==='bot'?'edit':''}" style="${slMode==='bot'?'background:var(--forest);color:#fff;border-color:var(--forest);':''}" onclick="slMode='bot';resetSnakes();">🤖 1P vs Bot</button>
-                <button class="mini-btn ${slMode==='2p'?'edit':''}" style="${slMode==='2p'?'background:var(--forest);color:#fff;border-color:var(--forest);':''}" onclick="slMode='2p';resetSnakes();">👥 2 Players</button>
-                <button class="mini-btn" onclick="resetSnakes()">↻ Reset Board</button>
+              <div class="row" style="gap:5px;">
+                <button class="mini-btn ${slMode==='bot'?'edit':''}" style="${slMode==='bot'?'background:var(--forest);color:#fff;border-color:var(--forest);':''}" onclick="setSlMode('bot')">🤖 1P vs Bot</button>
+                <button class="mini-btn ${slMode==='2p'?'edit':''}" style="${slMode==='2p'?'background:var(--forest);color:#fff;border-color:var(--forest);':''}" onclick="setSlMode('2p')">👥 2P</button>
+                <button class="mini-btn ${slMode==='3p'?'edit':''}" style="${slMode==='3p'?'background:var(--forest);color:#fff;border-color:var(--forest);':''}" onclick="setSlMode('3p')">3P</button>
+                <button class="mini-btn ${slMode==='4p'?'edit':''}" style="${slMode==='4p'?'background:var(--forest);color:#fff;border-color:var(--forest);':''}" onclick="setSlMode('4p')">4P</button>
               </div>
-              <div class="row" style="gap:6px;">
-                <span style="font-size:0.82rem;font-weight:800;color:var(--forest);">
-                  ${p1Emo} ${esc(p1Name)}: ${slPos[0]}/42 &nbsp;|&nbsp; ${p2Emo} ${esc(p2Name)}: ${slPos[1]}/42
-                </span>
+              <div class="row" style="gap:5px;">
+                <button class="mini-btn ${slBoardSize===42?'edit':''}" style="${slBoardSize===42?'background:var(--gold);color:#fff;border-color:var(--gold-dark);':''}" onclick="setSlBoardSize(42)">42 Tiles</button>
+                <button class="mini-btn ${slBoardSize===100?'edit':''}" style="${slBoardSize===100?'background:var(--gold);color:#fff;border-color:var(--gold-dark);':''}" onclick="setSlBoardSize(100)">10×10 (100)</button>
+                <select class="field" style="width:auto;min-height:30px;padding:2px 8px;font-size:0.76rem;font-weight:700;" onchange="setSlTopic(this.value)" title="Topic Filter">
+                  ${SL_TOPICS.map(t => `<option value="${t}" ${slTopicFilter===t?'selected':''}>Topic: ${t}</option>`).join('')}
+                </select>
+                <button class="mini-btn" onclick="resetSnakes()">↻ Reset</button>
               </div>
             </div>
 
@@ -2902,13 +3094,13 @@
               <!-- LEFT PANEL: Challenge Cards Deck + Stars -->
               <div class="sl-side">
                 <div class="sl-panel">
-                  <div class="sl-panel-title">Draw Challenge Card!</div>
+                  <div class="sl-panel-title">Challenge Deck</div>
                   <button class="sl-deck-btn" onclick="openSnakeChallenge('challenge')">
                     <span class="sl-deck-stack">🃏</span>
-                    <span style="font-weight:900;color:#6e4b16;font-size:0.82rem;">Tap to Draw</span>
-                    <span style="font-size:0.7rem;color:#8c682d;font-weight:700;">${state.customChallengesOnly ? 'Custom Only' : 'Mixed Deck'}</span>
+                    <span style="font-weight:900;color:#6e4b16;font-size:0.82rem;">Draw a Card!</span>
+                    <span style="font-size:0.68rem;color:#8c682d;font-weight:700;">${state.customChallengesOnly ? 'Custom Only' : `Topic: ${slTopicFilter}`}</span>
                   </button>
-                  <button class="mini-btn edit" style="width:100%;justify-content:center;margin-top:8px;" onclick="openChallengeCardsModal()">✏️ Edit Cards (${customCount})</button>
+                  <button class="mini-btn edit" style="width:100%;justify-content:center;margin-top:8px;" onclick="openChallengeCardsModal()">✏️ Customize (${customCount})</button>
                 </div>
 
                 <div class="sl-panel">
@@ -2920,29 +3112,34 @@
                 </div>
               </div>
 
-              <!-- CENTER: 42-Tile Board + Dynamic SVG Snakes & Ladders -->
+              <!-- CENTER: Cute Pastel Board + Dynamic SVG Snakes & Ladders -->
               <div>
                 <div class="sl-board-wrap" id="slBoardWrap">
-                  <div class="sl-board-grid">
-                    ${rows.map((num, idx) => {
+                  <div class="sl-board-grid ${slBoardSize===100?'size-100':''}">
+                    ${cells.map((num, idx) => {
                       const type = getSlTileType(num);
                       const meta = getSlTileMeta(type);
-                      const rowIdx = Math.floor(idx / 7);
-                      const isRight = (5 - rowIdx) % 2 === 0;
+                      const rowIdx = Math.floor(idx / cols);
+                      const isRight = (numRows - 1 - rowIdx) % 2 === 0;
                       let arrow = '';
-                      if (num < SL_TOTAL) {
-                        const atEnd = (isRight && idx % 7 === 6) || (!isRight && idx % 7 === 0);
+                      if (num < slBoardSize) {
+                        const atEnd = (isRight && idx % cols === cols - 1) || (!isRight && idx % cols === 0);
                         arrow = atEnd ? '↑' : (isRight ? '→' : '←');
                       }
-                      const tok1 = slPos[0] === num ? `<span class="sl-pawn" title="${esc(p1Name)}">${p1Emo}</span>` : '';
-                      const tok2 = slPos[1] === num ? `<span class="sl-pawn" title="${esc(p2Name)}">${p2Emo}</span>` : '';
+                      let tokensHtml = '';
+                      for (let i = 0; i < pCount; i++) {
+                        if (slPos[i] === num) {
+                          const emo = SL_ANIMALS[slAvatars[i]].emo;
+                          tokensHtml += `<span class="sl-pawn" title="${esc(getSlName(i))}">${emo}</span>`;
+                        }
+                      }
                       return `
                         <div class="sl-cell type-${type}" id="slCell_${num}">
                           <span class="sl-cell-num">${num}</span>
                           <span class="sl-cell-arrow">${arrow}</span>
                           <span class="sl-cell-icon">${meta.icon}</span>
                           <span class="sl-cell-label">${meta.label}</span>
-                          <div class="sl-cell-tokens">${tok1}${tok2}</div>
+                          <div class="sl-cell-tokens">${tokensHtml}</div>
                         </div>
                       `;
                     }).join('')}
@@ -2951,24 +3148,30 @@
                 </div>
                 <div class="sl-msg-bar">
                   <span>${esc(slMsg)}</span>
-                  <span style="font-size:0.78rem;color:var(--muted);">Turn: <strong>${slTurn === 0 ? `${p1Emo} ${esc(p1Name)}` : `${p2Emo} ${esc(p2Name)}`}</strong></span>
+                  <span style="font-size:0.78rem;color:var(--muted);">Turn: <strong>${SL_ANIMALS[slAvatars[slTurn]].emo} ${esc(getSlName(slTurn))}</strong></span>
                 </div>
               </div>
 
-              <!-- RIGHT PANEL: Animal Players + Dice Tray + Tap to Roll -->
+              <!-- RIGHT PANEL: Animal Players (1-4) + Dice Tray + Tap to Roll -->
               <div class="sl-side">
                 <div class="sl-panel">
-                  <div class="sl-panel-title">Players</div>
+                  <div class="sl-panel-title">Players (${pCount})</div>
+                  <div style="margin-bottom:8px;">
+                    ${Array.from({length: pCount}, (_, i) => `
+                      <div class="sl-team-row ${slTurn===i && slWinner===null ? 'active-turn' : ''}">
+                        <span style="font-size:1.1rem;">${SL_ANIMALS[slAvatars[i]].emo}</span>
+                        <input type="text" class="sl-team-name" value="${esc(getSlName(i))}" onchange="slTeamNames[${i}]=this.value.trim();" title="Edit name" />
+                        <span style="margin-left:auto;font-weight:800;font-size:0.72rem;color:#5c4b31;">${slPos[i]}</span>
+                      </div>
+                    `).join('')}
+                  </div>
                   <div class="sl-player-grid">
                     ${SL_ANIMALS.map((a, idx) => `
-                      <button class="sl-avatar-btn ${slAvatars[0]===idx ? 'selected' : (slAvatars[1]===idx ? 'bot-pick' : '')}" onclick="setSlAvatar(${idx})" title="Pick ${a.name}">
+                      <button class="sl-avatar-btn ${slAvatars[slTurn]===idx ? 'selected' : ''}" onclick="setSlAvatar(${idx})" title="Assign ${a.name} to current player">
                         ${a.emo}
                         <span>${a.name}</span>
                       </button>
                     `).join('')}
-                  </div>
-                  <div class="muted" style="font-size:0.7rem;margin-top:6px;">
-                    Tap your animal! (${p1Emo} = You, ${p2Emo} = ${slMode==='bot'?'Bot':'P2'})
                   </div>
                 </div>
 
@@ -2979,9 +3182,9 @@
                   <button class="sl-roll-btn" onclick="rollSnakesDice()" ${(slWinner !== null || slRolling) ? 'disabled' : ''}>
                     ${slWinner !== null ? '🎉 PLAY AGAIN!' : 'TAP TO ROLL!'}
                   </button>
-                  <div class="muted" style="font-size:0.72rem;margin-top:6px;">
-                    🪜 3→11 • 16→27 • 22→34 • 29→39<br/>
-                    🐍 14→4 • 24→10 • 32→19 • 41→28
+                  <div class="muted" style="font-size:0.68rem;margin-top:6px;line-height:1.35;">
+                    🪜 ${laddersSummary}<br/>
+                    🐍 ${snakesSummary}
                   </div>
                 </div>
               </div>
@@ -3038,7 +3241,7 @@
       }
     }
     function resetSnakes() {
-      slPos = [1, 1];
+      slPos = [1, 1, 1, 1];
       slTurn = 0;
       slDice = '🎲';
       slRolling = false;
@@ -3054,7 +3257,7 @@
       state.customChallengesOnly = !!onlyCustom;
       saveState();
       renderChallengeCardsList();
-      toast(onlyCustom ? 'Using Custom Cards only!' : 'Mixing Custom Cards with meeting Qs.');
+      toast(onlyCustom ? 'Using Custom Cards only!' : 'Mixing Built-in + Custom Cards!');
     }
     function renderChallengeCardsList() {
       const listEl = document.getElementById('challengeCardsList');
@@ -3065,32 +3268,45 @@
       if (!listEl) return;
       const cards = state.customChallenges || [];
       if (!cards.length) {
-        listEl.innerHTML = `<div class="muted" style="text-align:center;padding:12px;border:1.5px dashed var(--border);border-radius:12px;">No custom challenge cards yet. Add your own above!</div>`;
+        listEl.innerHTML = `<div class="muted" style="text-align:center;padding:12px;border:1.5px dashed var(--border);border-radius:12px;">No custom cards yet. Add your own questions or prompts above!</div>`;
         return;
       }
       listEl.innerHTML = cards.map((c, idx) => `
-        <div class="row between" style="padding:7px 10px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg-paper);gap:8px;">
-          <input type="text" class="field" style="min-height:34px;padding:4px 8px;flex:1;" value="${esc(c.text)}" onchange="updateCustomChallenge(${idx}, this.value)" />
-          <button class="mini-btn del" onclick="deleteCustomChallenge(${idx})">🗑️</button>
+        <div style="padding:8px 10px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg-paper);display:grid;gap:5px;">
+          <div class="row between" style="gap:6px;">
+            <span class="status-badge active" style="font-size:0.68rem;">${esc(c.topic || 'General')} • ${esc(c.type || 'challenge')}</span>
+            <button class="mini-btn del" onclick="deleteCustomChallenge(${idx})">🗑️</button>
+          </div>
+          <input type="text" class="field" style="min-height:34px;padding:4px 8px;" value="${esc(c.text)}" onchange="updateCustomChallenge(${idx}, 'text', this.value)" />
+          <input type="text" class="field" style="min-height:30px;padding:3px 8px;font-size:0.82rem;" placeholder="Optional hint / sample answer..." value="${esc(c.answer || '')}" onchange="updateCustomChallenge(${idx}, 'answer', this.value)" />
         </div>
       `).join('');
     }
     function addCustomChallenge() {
       const inp = document.getElementById('newChallengeInput');
+      const ansEl = document.getElementById('newChallengeAnswer');
+      const typeEl = document.getElementById('newChallengeType');
+      const topicEl = document.getElementById('newChallengeTopic');
       const text = (inp && inp.value || '').trim();
-      if (!text) { toast('Please type a challenge card first.'); return; }
+      if (!text) { toast('Please type a challenge question or prompt first.'); return; }
       if (!Array.isArray(state.customChallenges)) state.customChallenges = [];
-      state.customChallenges.push({ id: 'cc_' + Date.now(), text });
+      state.customChallenges.push({
+        id: 'cc_' + Date.now(),
+        type: typeEl ? typeEl.value : 'challenge',
+        topic: topicEl ? topicEl.value : 'General',
+        text,
+        answer: (ansEl && ansEl.value || '').trim()
+      });
       inp.value = '';
+      if (ansEl) ansEl.value = '';
       saveState();
       renderChallengeCardsList();
       renderMain();
-      toast('Challenge card added!');
+      toast('Custom challenge card added!');
     }
-    function updateCustomChallenge(idx, val) {
-      const text = (val || '').trim();
-      if (!text || !state.customChallenges || !state.customChallenges[idx]) return;
-      state.customChallenges[idx].text = text;
+    function updateCustomChallenge(idx, field, val) {
+      if (!state.customChallenges || !state.customChallenges[idx]) return;
+      state.customChallenges[idx][field] = (val || '').trim();
       saveState();
     }
     function deleteCustomChallenge(idx) {
@@ -3108,33 +3324,67 @@
       saveState();
       renderChallengeCardsList();
       renderMain();
-      toast('Cleared custom challenge cards.');
+      toast('Cleared all custom challenge cards.');
+    }
+    function toggleCardAnswer() {
+      const wrap = document.getElementById('boardChallengeAnswerWrap');
+      const btn = document.getElementById('btnShowCardAns');
+      if (!wrap) return;
+      const open = wrap.style.display === 'block';
+      wrap.style.display = open ? 'none' : 'block';
+      if (btn) btn.textContent = open ? '💡 Show Hint' : '🙈 Hide Hint';
+    }
+    function completeCardChallenge(earnedStar) {
+      closeModal('boardModal');
+      if (earnedStar) {
+        addStars(1);
+        toast('Awesome! +1 Star! ⭐');
+      }
+      if (slMode === 'bot' && slTurn === 1 && slWinner === null) {
+        setTimeout(() => {
+          if (gameMode === 'snakes' && slTurn === 1 && slWinner === null) rollSnakesDice();
+        }, 420);
+      }
     }
     function openSnakeChallenge(cardType = 'challenge') {
-      const custom = (state.customChallenges || []).map(c => c.text).filter(Boolean);
+      const custom = (state.customChallenges || []).filter(c => c && c.text).map(c => ({
+        topic: c.topic || 'Custom',
+        type: c.type || 'challenge',
+        text: c.text,
+        answer: c.answer || ''
+      }));
       const m = curMeeting();
       let pool = [];
 
       if (state.customChallengesOnly && custom.length) {
-        pool = custom;
-      } else if (cardType === 'speaking') {
-        getWheelPrompts().forEach(w => pool.push(w.text));
-        (m.vocab || []).forEach(v => pool.push(`Say a sentence using "${v.w}" (${v.e})!`));
-        pool.push(...custom);
-      } else if (cardType === 'question') {
-        (m.listenQs || []).forEach(q => pool.push(q.q));
-        (m.readQs || []).forEach(q => pool.push(q.q));
-        (m.gramQs || []).forEach(q => pool.push(q.q));
-        pool.push(...custom);
+        pool = custom.filter(c => slTopicFilter === 'All' || c.topic === slTopicFilter);
+        if (!pool.length) pool = custom;
       } else {
-        pool = [...custom];
-        BOARD_CHALLENGES.forEach(c => pool.push(c));
-        (m.vocab || []).forEach(v => pool.push(`Spell "${v.w}" (${v.e}) and use it in a sentence!`));
+        // Built-in English Adventure question bank filtered by topic
+        const bank = SL_QUESTION_BANK.filter(c => slTopicFilter === 'All' || c.topic === slTopicFilter);
+        pool = [...custom, ...bank];
+
+        // Also blend in active meeting vocab & questions when Topic is 'All'
+        if (slTopicFilter === 'All') {
+          if (cardType === 'speaking') {
+            (m.vocab || []).forEach(v => pool.push({ topic: 'Meeting', type: 'speaking', text: `Say a sentence using "${v.w}" (${v.e})!`, answer: '' }));
+            getWheelPrompts().forEach(w => pool.push({ topic: 'Speaking', type: 'speaking', text: w.text, answer: '' }));
+          } else if (cardType === 'question') {
+            (m.listenQs || []).forEach(q => pool.push({ topic: 'Meeting', type: 'question', text: q.q, answer: q.opts ? q.opts[0] : '' }));
+            (m.readQs || []).forEach(q => pool.push({ topic: 'Meeting', type: 'question', text: q.q, answer: q.opts ? q.opts[0] : '' }));
+            (m.gramQs || []).forEach(q => pool.push({ topic: 'Grammar', type: 'question', text: q.q, answer: q.opts ? q.opts[0] : '' }));
+          } else {
+            BOARD_CHALLENGES.forEach(c => pool.push({ topic: 'General', type: 'challenge', text: c, answer: '' }));
+          }
+        }
       }
 
-      const pick = pool.length
-        ? pool[Math.floor(Math.random() * pool.length)]
-        : BOARD_CHALLENGES[Math.floor(Math.random() * BOARD_CHALLENGES.length)];
+      // Prefer matching cardType when possible
+      const typedPool = pool.filter(c => c.type === cardType);
+      const finalPool = typedPool.length ? typedPool : pool;
+      const pick = finalPool.length
+        ? finalPool[Math.floor(Math.random() * finalPool.length)]
+        : { topic: 'General', type: 'challenge', text: BOARD_CHALLENGES[0], answer: '' };
 
       const labelMap = {
         speaking: '💬 Speaking Card',
@@ -3142,16 +3392,33 @@
         challenge: '⭐ Challenge Card'
       };
       const titleEl = document.querySelector('#boardModal h2');
+      const topicEl = document.getElementById('boardChallengeTopic');
+      const textEl  = document.getElementById('boardChallengeText');
+      const ansWrap = document.getElementById('boardChallengeAnswerWrap');
+      const ansEl   = document.getElementById('boardChallengeAnswer');
+      const ansBtn  = document.getElementById('btnShowCardAns');
+
       if (titleEl) titleEl.textContent = labelMap[cardType] || '🎲 Mini Challenge Card';
-      document.getElementById('boardChallengeText').textContent = pick;
+      if (topicEl) topicEl.textContent = `📌 ${pick.topic || 'General'}`;
+      if (textEl)  textEl.textContent = pick.text;
+      if (ansWrap) ansWrap.style.display = 'none';
+      if (pick.answer) {
+        if (ansEl) ansEl.textContent = `Hint / Sample: ${pick.answer}`;
+        if (ansBtn) { ansBtn.style.display = 'inline-flex'; ansBtn.textContent = '💡 Show Hint'; }
+      } else {
+        if (ansEl) ansEl.textContent = '';
+        if (ansBtn) ansBtn.style.display = 'none';
+      }
       openModal('boardModal');
     }
     function rollSnakesDice() {
       if (slWinner !== null || slRolling) return;
-      const s = curStu();
-      const pName = slTurn === 0 ? (s ? s.name : 'Student') : (slMode === 'bot' ? 'Lingu Bot' : 'Teacher / P2');
+      const pCount = getSlPlayerCount();
+      const pName = getSlName(slTurn);
       const roll = Math.floor(Math.random() * 6) + 1;
       const faces = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+      const ladders = getSlLadders();
+      const snakes = getSlSnakes();
 
       slRolling = true;
       slMsg = `${pName} is rolling...`;
@@ -3161,49 +3428,47 @@
         slRolling = false;
         slDice = faces[roll];
         let next = slPos[slTurn] + roll;
-        if (next > SL_TOTAL) next = SL_TOTAL;
+        if (next > slBoardSize) next = slBoardSize;
         let msg = `${pName} rolled ${roll} → ${next}`;
         let triggerCard = null;
 
-        if (SL_LADDERS[next]) {
-          const dest = SL_LADDERS[next];
+        if (ladders[next]) {
+          const dest = ladders[next];
           msg += ` 🪜 Ladder up to ${dest}!`;
           next = dest;
-        } else if (SL_SNAKES[next]) {
-          const dest = SL_SNAKES[next];
+        } else if (snakes[next]) {
+          const dest = snakes[next];
           msg += ` 🐍 Snake down to ${dest}!`;
           next = dest;
         }
 
         const tileType = getSlTileType(next);
-        if (next === SL_TOTAL) {
+        if (next === slBoardSize) {
           slPos[slTurn] = next;
           slWinner = slTurn;
           slMsg = `🎉 ${pName} reached FINISH! (+2 Stars)`;
           if (slTurn === 0) addStars(2);
-          toast(`${pName} wins Snakes & Ladders! 🎉`);
+          toast(`${pName} wins! 🎉`);
           renderMain();
           return;
-        } else if (tileType === 'safe') {
-          msg += ` • 🏡 Safe Zone!`;
-        } else if (tileType === 'speaking' || tileType === 'question' || tileType === 'challenge') {
-          triggerCard = tileType;
+        } else {
+          // Challenge card on EVERY step (Safe Zone gets a friendly bonus card!)
+          triggerCard = tileType === 'safe' ? 'challenge' : tileType;
+          if (tileType === 'safe') msg += ` • 🏡 Safe Bonus Card!`;
         }
 
         slPos[slTurn] = next;
         slMsg = msg;
-        const wasStudentTurn = (slTurn === 0);
-        slTurn = slTurn === 0 ? 1 : 0;
+        const wasBotTurn = (slMode === 'bot' && slTurn === 1);
+        slTurn = (slTurn + 1) % pCount;
         renderMain();
 
-        if (triggerCard && wasStudentTurn) {
+        if (!wasBotTurn && triggerCard) {
           setTimeout(() => openSnakeChallenge(triggerCard), 320);
-        }
-
-        if (slMode === 'bot' && slTurn === 1 && slWinner === null) {
+        } else if (slMode === 'bot' && slTurn === 1 && slWinner === null) {
           setTimeout(() => {
             if (gameMode === 'snakes' && slTurn === 1 && slWinner === null) rollSnakesDice();
-          }, triggerCard ? 1600 : 850);
+          }, 900);
         }
       }, 360);
     }
