@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snakes & Ladders: English Adventure!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --ink-dark: #362C28;
+      --ink-muted: #786860;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(#E8DEC8 1.3px, transparent 1.3px),
+        radial-gradient(#F3EAD8 1.3px, #FFFDF7 1.3px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      color: var(--ink-dark);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .btn-toy {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .btn-toy:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .btn-toy:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    @keyframes diceShake {
+      0% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-16deg) scale(1.12) translate(-3px, -4px); }
+      40% { transform: rotate(15deg) scale(1.15) translate(4px, -2px); }
+      60% { transform: rotate(-14deg) scale(1.12) translate(-2px, 3px); }
+      80% { transform: rotate(12deg) scale(1.08) translate(3px, -3px); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .dice-rolling {
+      animation: diceShake 0.45s ease-in-out infinite;
+    }
+
+    .player-pawn {
+      transition: left 0.24s cubic-bezier(0.34, 1.45, 0.64, 1),
+                  top 0.24s cubic-bezier(0.34, 1.45, 0.64, 1),
+                  transform 0.2s ease;
+      will-change: left, top, transform;
+    }
+
+    .player-pawn.gliding {
+      transition: left 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.3s ease;
+    }
+
+    @keyframes pawnHop {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -70%) scale(1.18); }
+    }
+
+    .pawn-hopping {
+      animation: pawnHop 0.24s ease-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-pop {
+      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .pip {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background-color: #362C28;
+      box-shadow: inset 0 2px 2px rgba(0,0,0,0.35);
+      transition: opacity 0.1s ease;
+    }
+    .pip.red-pip {
+      background-color: #EF4444;
+      width: 14px;
+      height: 14px;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #F6EFE2;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #D4C3AD;
+      border-radius: 9999px;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.9; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      z-index: 80;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between py-3 px-3 sm:px-6">
+
+  <!-- Top Navigation Bar -->
+  <header class="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-2 mb-3">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-amber-300 border-2 border-amber-600 shadow-[0_3px_0_#B45309] flex items-center justify-center text-2xl">
+        📚
+      </div>
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#362C28] leading-none">
+          Snakes & Ladders: <span class="text-[#E05A47]">English Adventure!</span>
+        </h1>
+        <p class="text-xs text-[#786860] font-bold mt-0.5">
+          Every step is a Question, Speaking, or Challenge — reach square 100 to win!
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="btn-sound" type="button"
+        class="btn-toy px-3 py-2 rounded-xl bg-white border-2 border-[#E4D5BE] shadow-[0_3px_0_#D3C1A5] text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-[#362C28]">
+        <span id="sound-icon">🔊</span>
+        <span id="sound-label">Sound On</span>
+      </button>
+
+      <button id="btn-custom-q" type="button"
+        class="btn-toy px-3 py-2 rounded-xl bg-purple-100 border-2 border-purple-300 shadow-[0_3px_0_#C084FC] text-xs sm:text-sm font-extrabold text-purple-900">
+        ✏️ Customize Cards (<span id="custom-count-badge">0</span>)
+      </button>
+
+      <button id="btn-rules" type="button"
+        class="btn-toy px-3 py-2 rounded-xl bg-sky-100 border-2 border-sky-300 shadow-[0_3px_0_#7DD3FC] text-xs sm:text-sm font-extrabold text-sky-900">
+        📖 How to Play
+      </button>
+
+      <button id="btn-open-setup" type="button"
+        class="btn-toy px-3.5 py-2 rounded-xl bg-amber-200 border-2 border-amber-400 shadow-[0_3px_0_#F59E0B] text-xs sm:text-sm font-extrabold text-amber-950">
+        ⚙️ New Game / Setup
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start my-auto">
+
+    <!-- Left Column: 10x10 Pastel Storybook Board -->
+    <section class="lg:col-span-7 flex flex-col items-center justify-center">
+      <div class="w-full max-w-[590px] bg-[#E8D5B7] p-2.5 sm:p-3.5 rounded-3xl border-4 border-[#C8B08E] shadow-[0_10px_28px_rgba(75,55,35,0.14)]">
+        <div id="board-wrapper" class="relative w-full aspect-square rounded-2xl overflow-hidden bg-[#FFFDF7] border-2 border-[#C8B08E]">
+          <div id="board-grid" class="grid grid-cols-10 grid-rows-10 w-full h-full"></div>
+          <svg id="board-overlay" class="absolute inset-0 w-full h-full pointer-events-none z-10" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+          <div id="pawns-layer" class="absolute inset-0 pointer-events-none z-20"></div>
+        </div>
+      </div>
+
+      <!-- Board Legend -->
+      <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold text-[#6B5B53]">
+        <span class="bg-sky-100 text-sky-900 px-2.5 py-1 rounded-full border border-sky-300">
+          ❓ Question
+        </span>
+        <span class="bg-purple-100 text-purple-900 px-2.5 py-1 rounded-full border border-purple-300">
+          💬 Speaking
+        </span>
+        <span class="bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full border border-amber-300">
+          ⭐ Challenge
+        </span>
+        <span class="bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full border border-emerald-300">
+          🪜 Ladder: Right = climb!
+        </span>
+        <span class="bg-rose-100 text-rose-900 px-2.5 py-1 rounded-full border border-rose-300">
+          🐍 Snake: Slide down!
+        </span>
+      </div>
+    </section>
+
+    <!-- Right Column: Controls, Dice, Scoreboard & Logs -->
+    <aside class="lg:col-span-5 flex flex-col gap-3.5 w-full max-w-[590px] mx-auto">
+
+      <!-- Active Topic & Round Pill -->
+      <div class="bg-white px-4 py-2.5 rounded-2xl border-2 border-[#E4D5BE] shadow-xs flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs font-extrabold text-[#6B5B53]">
+          <span>🎯 Topic:</span>
+          <span id="active-topic-label" class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200">
+            All Challenges (Mixed)
+          </span>
+        </div>
+        <span id="turn-counter-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">
+          Round 1
+        </span>
+      </div>
+
+      <!-- Dice & Turn Action Card -->
+      <div class="bg-white p-4 rounded-3xl border-2 border-[#E4D5BE] shadow-[0_6px_16px_rgba(75,55,35,0.07)] flex flex-col items-center text-center">
+        <div id="status-banner" class="w-full py-2 px-3 mb-3.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-xs sm:text-sm">
+          Team Bunny's Turn! Roll the dice or press Spacebar.
+        </div>
+
+        <div class="flex items-center justify-center gap-5 sm:gap-7 w-full">
+          <!-- 3D-Style Dice -->
+          <button id="dice-box" type="button" aria-label="Roll Dice"
+            class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#FFFDF9] border-[3px] border-[#362C28] shadow-[0_6px_0_#362C28] p-3 grid grid-cols-3 grid-rows-3 place-items-center cursor-pointer active:translate-y-1 transition-transform">
+            <span class="pip opacity-0" data-pip="1"></span>
+            <span class="pip opacity-0" data-pip="2"></span>
+            <span class="pip opacity-0" data-pip="3"></span>
+            <span class="pip opacity-0" data-pip="4"></span>
+            <span class="pip red-pip opacity-100" data-pip="5"></span>
+            <span class="pip opacity-0" data-pip="6"></span>
+            <span class="pip opacity-0" data-pip="7"></span>
+            <span class="pip opacity-0" data-pip="8"></span>
+            <span class="pip opacity-0" data-pip="9"></span>
+          </button>
+
+          <!-- Roll Button -->
+          <div class="flex flex-col items-start gap-2">
+            <button id="btn-roll" type="button"
+              class="btn-toy px-6 py-3.5 rounded-2xl bg-gradient-to-b from-[#FF8C6B] to-[#EE5D43] border-2 border-[#B93822] shadow-[0_5px_0_#B93822] text-white font-display text-lg sm:text-xl font-bold tracking-wide disabled:opacity-50 disabled:cursor-not-allowed">
+              Roll Dice 🎲
+            </button>
+            <span class="text-[11px] font-bold text-[#786860]">
+              Shortcut: Press <kbd class="px-1.5 py-0.5 bg-[#F4ECE0] border border-[#D4C3AD] rounded text-[#362C28]">Space</kbd>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Scoreboard -->
+      <div class="bg-white p-3.5 rounded-2xl border-2 border-[#E4D5BE] shadow-xs">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#786860]">🏆 Live Scoreboard</h2>
+          <span class="text-[11px] font-bold text-[#948379]">Square • Accuracy • Streak</span>
+        </div>
+        <div id="scoreboard-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="bg-white p-3.5 rounded-2xl border-2 border-[#E4D5BE] shadow-xs flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#786860]">📜 Adventure Log</h2>
+          <span class="text-[11px] font-bold text-[#948379]">Latest first</span>
+        </div>
+        <ul id="move-log" class="custom-scroll space-y-1.5 max-h-32 overflow-y-auto pr-1 text-xs font-bold text-[#4A3C38]"></ul>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- ==================== MODAL 1: CLASSROOM SETUP SCREEN ==================== -->
+  <div id="setup-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+    <div class="modal-pop bg-[#FFFDF7] max-w-xl w-full rounded-3xl border-4 border-[#C8B08E] p-5 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-2xl bg-amber-300 border-2 border-amber-500 flex items-center justify-center text-xl">🎓</span>
+          <div>
+            <h2 class="font-display text-2xl font-bold text-[#362C28] leading-tight">Classroom Setup</h2>
+            <p class="text-xs font-bold text-[#786860]">Choose players, team names & English challenge topic</p>
+          </div>
+        </div>
+        <button id="close-setup" type="button" class="w-8 h-8 rounded-full bg-stone-200 font-extrabold text-stone-700 hover:bg-stone-300 hidden">✕</button>
+      </div>
+
+      <!-- Step 1: Select Mode -->
+      <div class="mb-4">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-[#786860] mb-2">1. Select Game Mode</label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="mode-selector-group">
+          <button type="button" data-mode="bot" class="mode-option-btn btn-toy py-2.5 px-2 rounded-xl border-2 font-extrabold text-xs text-center bg-amber-300 border-amber-600 text-[#362C28] shadow-[0_3px_0_#B45309]">
+            🤖 1P vs Bot
+          </button>
+          <button type="button" data-mode="2p" class="mode-option-btn btn-toy py-2.5 px-2 rounded-xl border-2 font-extrabold text-xs text-center bg-white border-[#E4D5BE] text-[#6B5B53]">
+            👥 2 Teams
+          </button>
+          <button type="button" data-mode="3p" class="mode-option-btn btn-toy py-2.5 px-2 rounded-xl border-2 font-extrabold text-xs text-center bg-white border-[#E4D5BE] text-[#6B5B53]">
+            👨‍👩‍👦 3 Teams
+          </button>
+          <button type="button" data-mode="4p" class="mode-option-btn btn-toy py-2.5 px-2 rounded-xl border-2 font-extrabold text-xs text-center bg-white border-[#E4D5BE] text-[#6B5B53]">
+            🏫 4 Teams
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Editable Player / Team Names -->
+      <div class="mb-4">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-[#786860] mb-2">2. Player / Team Names</label>
+        <div id="player-inputs-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Step 3: Challenge Topic Filter -->
+      <div class="mb-5">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-[#786860] mb-2">3. Question Topic Filter</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="topic-selector-group">
+          <button type="button" data-topic="all" class="topic-option-btn btn-toy py-2.5 px-3 rounded-xl border-2 font-extrabold text-xs text-left flex items-center justify-between bg-purple-200 border-purple-500 text-purple-950 shadow-[0_3px_0_#7E22CE]">
+            <span>🌈 All Challenges (Mixed)</span>
+            <span>✓</span>
+          </button>
+          <button type="button" data-topic="vocab" class="topic-option-btn btn-toy py-2.5 px-3 rounded-xl border-2 font-extrabold text-xs text-left flex items-center justify-between bg-white border-[#E4D5BE] text-[#6B5B53]">
+            <span>🔤 Translation & Vocabulary</span>
+            <span></span>
+          </button>
+          <button type="button" data-topic="grammar" class="topic-option-btn btn-toy py-2.5 px-3 rounded-xl border-2 font-extrabold text-xs text-left flex items-center justify-between bg-white border-[#E4D5BE] text-[#6B5B53]">
+            <span>✍️ Grammar & Sentences</span>
+            <span></span>
+          </button>
+          <button type="button" data-topic="conversation" class="topic-option-btn btn-toy py-2.5 px-3 rounded-xl border-2 font-extrabold text-xs text-left flex items-center justify-between bg-white border-[#E4D5BE] text-[#6B5B53]">
+            <span>💬 Conversation & Opposites</span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Start Action -->
+      <button id="btn-start-adventure" type="button"
+        class="btn-toy w-full py-3.5 rounded-2xl bg-gradient-to-b from-[#52B788] to-[#3A966B] border-2 border-[#236948] shadow-[0_5px_0_#236948] text-white font-display text-xl font-bold tracking-wide">
+        Start English Adventure! 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: STEP CARD (QUESTION / SPEAKING / CHALLENGE) ==================== -->
+  <div id="challenge-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-3 sm:p-4">
+    <div class="modal-pop bg-[#FFFDF7] max-w-lg w-full rounded-3xl border-4 border-[#C8B08E] p-5 sm:p-6 shadow-2xl">
+      <!-- Top Header: Active Player & Category Pill -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span id="challenge-player-avatar" class="w-9 h-9 rounded-full flex items-center justify-center text-lg border-2 border-white shadow-sm bg-amber-200">🐰</span>
+          <div>
+            <p id="challenge-player-name" class="text-xs font-extrabold text-[#362C28]">Team Bunny's Turn</p>
+            <p id="challenge-square-info" class="text-[11px] font-bold text-[#786860]">Landed on Square 5</p>
+          </div>
+        </div>
+        <span id="challenge-category-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-purple-100 text-purple-900 border border-purple-300">
+          ❓ Question
+        </span>
+      </div>
+
+      <!-- Ladder / Snake Alert Banner inside Challenge -->
+      <div id="challenge-tile-hint" class="hidden mb-3 py-1.5 px-3 rounded-xl text-xs font-extrabold text-center"></div>
+
+      <!-- Question / Prompt Box -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border-2 border-[#E4D5BE] shadow-inner mb-3 text-center">
+        <p id="challenge-question-text" class="font-display text-xl sm:text-2xl font-bold text-[#362C28] leading-snug">
+          Translate into English: "Minum"
+        </p>
+        <p id="challenge-sample-hint" class="hidden mt-2.5 text-xs font-bold text-purple-900 bg-purple-50 border border-purple-200 rounded-xl px-3 py-2 italic"></p>
+      </div>
+
+      <!-- Multiple Choice Options (for Question cards) -->
+      <div id="challenge-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3"></div>
+
+      <!-- Action Buttons (for Speaking & Challenge cards) -->
+      <div id="challenge-open-actions" class="hidden flex-col gap-2.5 mb-3">
+        <button id="btn-toggle-hint" type="button" class="btn-toy self-center px-3.5 py-1.5 rounded-full bg-purple-50 border border-purple-300 text-purple-900 text-xs font-extrabold hidden">
+          💡 Show Hint / Sample Answer
+        </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-mark-done" type="button"
+            class="btn-toy py-3 px-3 rounded-2xl bg-gradient-to-b from-[#52B788] to-[#3A966B] border-2 border-[#236948] shadow-[0_4px_0_#236948] text-white font-display text-base font-bold">
+            ✅ Completed!
+          </button>
+          <button id="btn-mark-miss" type="button"
+            class="btn-toy py-3 px-3 rounded-2xl bg-gradient-to-b from-[#FB7185] to-[#E11D48] border-2 border-[#9F1239] shadow-[0_4px_0_#9F1239] text-white font-display text-base font-bold">
+            ❌ Try Again (-2)
+          </button>
+        </div>
+      </div>
+
+      <!-- Feedback Banner (Appears after answering) -->
+      <div id="challenge-feedback" class="hidden p-3.5 rounded-2xl border-2 text-center font-extrabold text-sm"></div>
+
+      <p id="challenge-keyboard-hint" class="text-center text-[11px] font-bold text-[#8A7970] mt-2">
+        Tip: Click an option or press keys <kbd class="px-1.5 py-0.5 bg-[#F4ECE0] border border-[#D4C3AD] rounded">1</kbd> - <kbd class="px-1.5 py-0.5 bg-[#F4ECE0] border border-[#D4C3AD] rounded">4</kbd>
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: CUSTOMIZE CARDS (QUESTION / SPEAKING / CHALLENGE) ==================== -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+    <div class="modal-pop bg-[#FFFDF7] max-w-xl w-full rounded-3xl border-4 border-purple-300 p-5 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-[#362C28]">✏️ Customize Cards</h3>
+          <p class="text-xs font-bold text-[#786860]">Add your own Question, Speaking, or Challenge cards (saved automatically).</p>
+        </div>
+        <button id="close-custom" type="button" class="w-8 h-8 rounded-full bg-stone-200 font-extrabold text-stone-700 hover:bg-stone-300">✕</button>
+      </div>
+
+      <!-- Custom-only vs Mix Toggle -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-xl bg-purple-50 border-2 border-purple-200">
+        <span class="text-xs font-extrabold text-purple-950">Deck Source:</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-deck-mix" class="px-3 py-1 rounded-full text-xs font-extrabold border-2 border-purple-500 bg-purple-500 text-white">🔀 Mix Built-in + Custom</button>
+          <button type="button" id="btn-deck-only" class="px-3 py-1 rounded-full text-xs font-extrabold border-2 border-purple-300 bg-white text-purple-900">🃏 Custom Only</button>
+        </div>
+      </div>
+
+      <!-- Card Type Tabs -->
+      <div class="grid grid-cols-3 gap-2 mb-3">
+        <button type="button" data-ctype="question" class="ctype-tab py-2 rounded-xl border-2 text-xs font-extrabold bg-sky-200 border-sky-500 text-sky-950">❓ Question</button>
+        <button type="button" data-ctype="speaking" class="ctype-tab py-2 rounded-xl border-2 text-xs font-extrabold bg-white border-[#E4D5BE] text-[#6B5B53]">💬 Speaking</button>
+        <button type="button" data-ctype="challenge" class="ctype-tab py-2 rounded-xl border-2 text-xs font-extrabold bg-white border-[#E4D5BE] text-[#6B5B53]">⭐ Challenge</button>
+      </div>
+
+      <form id="custom-q-form" class="space-y-2.5 bg-white p-3.5 rounded-2xl border-2 border-[#E4D5BE] mb-4">
+        <div>
+          <label id="cq-prompt-label" class="block text-[11px] font-extrabold uppercase text-[#786860] mb-1">Question Prompt (Multiple Choice)</label>
+          <input id="cq-prompt" type="text" required placeholder='e.g., Translate into English: "Perpustakaan"'
+            class="w-full px-3 py-2 rounded-xl border-2 border-[#E4D5BE] text-sm font-bold focus:outline-none focus:border-purple-400" />
+        </div>
+
+        <!-- Multiple-Choice Inputs (shown for Question type) -->
+        <div id="cq-mc-fields" class="space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="cq-opt0" type="text" placeholder="Option A" class="px-3 py-1.5 rounded-xl border-2 border-[#E4D5BE] text-xs font-bold" />
+            <input id="cq-opt1" type="text" placeholder="Option B" class="px-3 py-1.5 rounded-xl border-2 border-[#E4D5BE] text-xs font-bold" />
+            <input id="cq-opt2" type="text" placeholder="Option C" class="px-3 py-1.5 rounded-xl border-2 border-[#E4D5BE] text-xs font-bold" />
+            <input id="cq-opt3" type="text" placeholder="Option D" class="px-3 py-1.5 rounded-xl border-2 border-[#E4D5BE] text-xs font-bold" />
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-extrabold text-[#362C28]">Correct Answer:</label>
+            <select id="cq-correct" class="px-2.5 py-1.5 rounded-xl border-2 border-[#E4D5BE] text-xs font-extrabold bg-emerald-50 text-emerald-950">
+              <option value="0">Option A</option>
+              <option value="1">Option B</option>
+              <option value="2">Option C</option>
+              <option value="3">Option D</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Optional Hint Input (shown for Speaking & Challenge types) -->
+        <div id="cq-hint-field" class="hidden">
+          <label class="block text-[11px] font-extrabold uppercase text-[#786860] mb-1">Optional Hint / Sample Answer</label>
+          <input id="cq-hint" type="text" placeholder="e.g., Sample: I wake up at 6:30 a.m."
+            class="w-full px-3 py-1.5 rounded-xl border-2 border-[#E4D5BE] text-xs font-bold focus:outline-none focus:border-purple-400" />
+        </div>
+
+        <div class="flex justify-end pt-1">
+          <button type="submit" class="btn-toy px-4 py-2 rounded-xl bg-purple-500 border-2 border-purple-700 shadow-[0_3px_0_#6B21A8] text-white text-xs font-extrabold">
+            + Add Card
+          </button>
+        </div>
+      </form>
+
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-xs font-extrabold text-[#786860]">Saved Custom Cards (<span id="custom-list-count">0</span>)</span>
+        <button id="btn-clear-custom" type="button" class="text-[11px] font-extrabold text-rose-600 hover:underline">Clear All</button>
+      </div>
+      <ul id="custom-questions-list" class="custom-scroll space-y-1.5 max-h-40 overflow-y-auto text-xs"></ul>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: HOW TO PLAY RULES ==================== -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="modal-pop bg-[#FFFDF7] max-w-md w-full rounded-3xl border-4 border-[#C8B08E] p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display text-2xl font-bold text-[#362C28]">📖 How to Play</h3>
+        <button id="close-rules" type="button" class="w-8 h-8 rounded-full bg-stone-200 font-extrabold text-stone-700 hover:bg-stone-300">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-sm font-semibold text-[#4F403B] leading-relaxed">
+        <li>🎲 <strong>1. Roll & Move:</strong> Click <em>Roll Dice</em> (or press <strong>Spacebar</strong>) to move forward step-by-step.</li>
+        <li>❓ <strong>2. Every Step = A Card:</strong> Tiles rotate between <strong>❓ Question</strong> (multiple choice), <strong>💬 Speaking</strong>, and <strong>⭐ Challenge</strong> cards!</li>
+        <li>✅ <strong>3. Completed / Correct:</strong> Keep your spot! On a <strong>Ladder</strong> square, you climb right up!</li>
+        <li>❌ <strong>4. Missed / Try Again:</strong> Any ladder is cancelled, and you step back <strong>2 spaces</strong> (minimum square 1).</li>
+        <li>✏️ <strong>5. Customize Cards:</strong> Use the purple button at the top to add your own Question, Speaking, or Challenge cards.</li>
+        <li>🏆 <strong>6. Winning:</strong> Land on square <strong>100</strong> and complete your final card to win!</li>
+      </ul>
+      <button id="btn-got-it" type="button"
+        class="btn-toy mt-5 w-full py-2.5 rounded-xl bg-amber-300 border-2 border-amber-600 shadow-[0_3px_0_#B45309] font-extrabold text-[#362C28]">
+        Got It, Let's Play!
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: VICTORY CELEBRATION ==================== -->
+  <div id="win-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+    <div class="modal-pop bg-[#FFFDF7] max-w-md w-full rounded-3xl border-4 border-amber-400 p-6 text-center shadow-2xl">
+      <div id="win-emoji" class="w-20 h-20 mx-auto mb-3 rounded-full bg-amber-100 border-4 border-amber-300 flex items-center justify-center text-5xl shadow-inner">
+        🏆
+      </div>
+      <h2 id="win-title" class="font-display text-2xl sm:text-3xl font-bold text-[#362C28]">
+        Team Bunny Wins!
+      </h2>
+      <p id="win-subtitle" class="text-xs sm:text-sm text-[#6B5B53] font-bold mt-1 mb-4">
+        Amazing English skills! Reached Square 100 in 10 rounds.
+      </p>
+
+      <!-- Final Accuracy Summary -->
+      <div id="win-stats-summary" class="space-y-1.5 mb-5 text-left bg-white p-3 rounded-2xl border-2 border-[#E4D5BE]"></div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-play-again" type="button"
+          class="btn-toy py-3 rounded-2xl bg-gradient-to-b from-[#52B788] to-[#3A966B] border-2 border-[#236948] shadow-[0_4px_0_#236948] text-white font-display text-base font-bold">
+          Play Again 🔄
+        </button>
+        <button id="btn-win-setup" type="button"
+          class="btn-toy py-3 rounded-2xl bg-amber-200 border-2 border-amber-500 shadow-[0_4px_0_#B45309] text-amber-950 font-display text-base font-bold">
+          Change Setup ⚙️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. BOARD CONFIGURATION (LADDERS, SNAKES & CHARACTER PROFILES)
+     * =========================================================================
+     */
+    const LADDERS = {
+      4: 14, 9: 31, 20: 38, 28: 84, 40: 59, 51: 67, 63: 81, 71: 91
+    };
+
+    const SNAKES = {
+      17: 7, 54: 34, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 99: 78
+    };
+
+    const CHARACTERS = [
+      { defaultName: 'Team Bunny', emoji: '🐰', tag: 'P1', gradient: 'from-[#FF8C6B] to-[#EE5D43]', badgeBg: 'bg-orange-100 border-orange-400 text-orange-950' },
+      { defaultName: 'Team Bear',  emoji: '🐻', tag: 'P2', gradient: 'from-[#60B8F0] to-[#2B86C5]', badgeBg: 'bg-sky-100 border-sky-400 text-sky-950' },
+      { defaultName: 'Team Fox',   emoji: '🦊', tag: 'P3', gradient: 'from-[#FBBF24] to-[#D97706]', badgeBg: 'bg-amber-100 border-amber-400 text-amber-950' },
+      { defaultName: 'Team Cat',   emoji: '🐱', tag: 'P4', gradient: 'from-[#A78BFA] to-[#7C3AED]', badgeBg: 'bg-purple-100 border-purple-400 text-purple-950' }
+    ];
+
+    const SNAKE_THEMES = [
+      { body: '#EF4444', stripe: '#FCA5A5' },
+      { body: '#8B5CF6', stripe: '#C4B5FD' },
+      { body: '#EC4899', stripe: '#F9A8D4' },
+      { body: '#0D9488', stripe: '#5EEAD4' },
+      { body: '#F97316', stripe: '#FDBA74' },
+      { body: '#6366F1', stripe: '#A5B4FC' },
+      { body: '#E11D48', stripe: '#FDA4AF' },
+      { body: '#059669', stripe: '#6EE7B7' }
+    ];
+
+    const DICE_PIPS = {
+      1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]
+    };
+
+    /**
+     * =========================================================================
+     * 2. BUILT-IN QUESTION, SPEAKING & CHALLENGE BANKS
+     * =========================================================================
+     */
+    const BUILTIN_QUESTIONS = [
+      { topic: 'vocab', label: 'Translate to English', q: 'Translate into English: "Minum"', opts: ['Drink', 'Eat', 'Sleep', 'Walk'], ans: 0 },
+      { topic: 'vocab', label: 'Translate to English', q: 'Translate into English: "Makan"', opts: ['Read', 'Eat', 'Run', 'Jump'], ans: 1 },
+      { topic: 'vocab', label: 'Translate to English', q: 'Translate into English: "Buku"', opts: ['Pencil', 'Eraser', 'Book', 'Bag'], ans: 2 },
+      { topic: 'vocab', label: 'Translate to English', q: 'Translate into English: "Sekolah"', opts: ['Hospital', 'Market', 'Library', 'School'], ans: 3 },
+      { topic: 'vocab', label: 'Translate to English', q: 'Which English word means "Matahari"?', opts: ['Sun', 'Moon', 'Star', 'Cloud'], ans: 0 },
+      { topic: 'vocab', label: 'Translate to English', q: 'Which English word means "Air"?', opts: ['Fire', 'Water', 'Wind', 'Earth'], ans: 1 },
+      { topic: 'vocab', label: 'Translate to English', q: 'Translate into English: "Guru"', opts: ['Doctor', 'Farmer', 'Teacher', 'Driver'], ans: 2 },
+      { topic: 'vocab', label: 'Translate to English', q: 'Translate into English: "Teman"', opts: ['Enemy', 'Brother', 'Sister', 'Friend'], ans: 3 },
+      { topic: 'vocab', label: 'Word Meaning', q: 'What is the Indonesian meaning of "Library"?', opts: ['Kantin', 'Lapangan', 'Perpustakaan', 'Kantor'], ans: 2 },
+      { topic: 'vocab', label: 'Word Meaning', q: 'What is the Indonesian meaning of "Window"?', opts: ['Pintu', 'Atap', 'Lantai', 'Jendela'], ans: 3 },
+      { topic: 'vocab', label: 'Word Meaning', q: 'What is the Indonesian meaning of "Hungry"?', opts: ['Lapar', 'Haus', 'Ngantuk', 'Marah'], ans: 0 },
+      { topic: 'vocab', label: 'Word Meaning', q: 'What is the Indonesian meaning of "Umbrella"?', opts: ['Topi', 'Jaket', 'Payung', 'Sepatu'], ans: 2 },
+      { topic: 'vocab', label: 'Vocabulary Clue', q: 'Which animal says "Moo" and gives us milk?', opts: ['Cow', 'Duck', 'Lion', 'Snake'], ans: 0 },
+      { topic: 'vocab', label: 'Vocabulary Clue', q: 'Which fruit is yellow and monkeys love to eat it?', opts: ['Apple', 'Banana', 'Grape', 'Watermelon'], ans: 1 },
+      { topic: 'vocab', label: 'Vocabulary Clue', q: 'Which color do you get when you mix red and white?', opts: ['Green', 'Purple', 'Brown', 'Pink'], ans: 3 },
+      { topic: 'vocab', label: 'Vocabulary Clue', q: 'Which day comes right after Monday?', opts: ['Tuesday', 'Sunday', 'Friday', 'Saturday'], ans: 0 },
+      { topic: 'grammar', label: 'Grammar: To Be', q: 'Complete the sentence: "She ___ my best friend."', opts: ['is', 'am', 'are', 'be'], ans: 0 },
+      { topic: 'grammar', label: 'Grammar: To Be', q: 'Complete the sentence: "I ___ a diligent student."', opts: ['is', 'am', 'are', 'were'], ans: 1 },
+      { topic: 'grammar', label: 'Grammar: To Be', q: 'Complete the sentence: "They ___ playing football in the yard."', opts: ['is', 'am', 'are', 'was'], ans: 2 },
+      { topic: 'grammar', label: 'Grammar: Have / Has', q: 'Complete the sentence: "He ___ a cute white rabbit."', opts: ['has', 'have', 'having', 'are'], ans: 0 },
+      { topic: 'grammar', label: 'Simple Present', q: 'Complete the sentence: "My mother ___ delicious soup every Sunday."', opts: ['cook', 'cooking', 'cooks', 'cooked'], ans: 2 },
+      { topic: 'grammar', label: 'Simple Present', q: 'Complete the sentence: "Dina ___ to school by bicycle."', opts: ['goes', 'go', 'going', 'gone'], ans: 0 },
+      { topic: 'grammar', label: 'Simple Past', q: 'Complete the sentence: "Yesterday, I ___ to the zoo with my family."', opts: ['go', 'goes', 'went', 'going'], ans: 2 },
+      { topic: 'grammar', label: 'Prepositions', q: 'Complete the sentence: "My birthday is ___ August."', opts: ['at', 'in', 'on', 'to'], ans: 1 },
+      { topic: 'grammar', label: 'Articles (A / An)', q: 'Complete the sentence: "Rani is eating ___ apple."', opts: ['a', 'two', 'some', 'an'], ans: 3 },
+      { topic: 'grammar', label: 'Plurals', q: 'What is the plural form of "Child"?', opts: ['Childs', 'Childrens', 'Childes', 'Children'], ans: 3 },
+      { topic: 'grammar', label: 'Question Words', q: '"___ do you live?" — "I live in Bandung."', opts: ['What', 'Who', 'Where', 'Why'], ans: 2 },
+      { topic: 'grammar', label: 'There is / There are', q: '___ five pencils inside my pencil case.', opts: ['There is', 'It is', 'There are', 'They is'], ans: 2 },
+      { topic: 'conversation', label: 'Simple Q&A', q: 'Friend: "How are you today?" — You: "___"', opts: ['I am great, thank you!', 'My name is Andi.', 'I am ten years old.', 'See you tomorrow!'], ans: 0 },
+      { topic: 'conversation', label: 'Simple Q&A', q: 'Teacher: "Thank you for helping me!" — Student: "___"', opts: ['Good morning!', 'You are welcome!', 'I am sorry.', 'Goodbye!'], ans: 1 },
+      { topic: 'conversation', label: 'Simple Q&A', q: 'Friend: "Nice to meet you!" — You: "___"', opts: ['How old are you?', 'I like apples.', 'Nice to meet you too!', 'Good night!'], ans: 2 },
+      { topic: 'conversation', label: 'Opposites', q: 'What is the opposite of "Big"?', opts: ['Small', 'Tall', 'Long', 'Heavy'], ans: 0 },
+      { topic: 'conversation', label: 'Opposites', q: 'What is the opposite of "Hot"?', opts: ['Warm', 'Cold', 'Dry', 'Fast'], ans: 1 },
+      { topic: 'conversation', label: 'Opposites', q: 'What is the opposite of "Fast"?', opts: ['Quick', 'High', 'Slow', 'Loud'], ans: 2 },
+      { topic: 'conversation', label: 'Opposites', q: 'What is the opposite of "Happy"?', opts: ['Glad', 'Funny', 'Brave', 'Sad'], ans: 3 },
+      { topic: 'conversation', label: 'Complete the Sentence', q: 'When it rains outside, I wear my ___ so I don\'t get wet.', opts: ['raincoat', 'swimsuit', 'sunglasses', 'pajamas'], ans: 0 }
+    ];
+
+    const BUILTIN_SPEAKING = [
+      { q: 'What time do you wake up in the morning?', hint: 'Sample: I wake up at 6:30 a.m.' },
+      { q: 'Describe your favorite food in 2 English sentences!', hint: 'Mention the taste and when you eat it.' },
+      { q: 'Introduce yourself: name, age, and one hobby.', hint: 'Sample: Hi! My name is... I am... I like...' },
+      { q: 'What do you like to do on a rainy Sunday?', hint: 'Sample: I like to drink tea and watch a movie.' },
+      { q: 'Tell your partner 3 things inside your bedroom.', hint: 'Sample: There is a bed, a desk, and a lamp.' },
+      { q: 'What is your favorite animal and why?', hint: 'Sample: I like cats because they are cute and soft.' },
+      { q: 'Say a polite sentence to borrow a pencil from a friend.', hint: 'Sample: Excuse me, may I borrow your pencil, please?' },
+      { q: 'Describe your best friend using 3 adjectives.', hint: 'Sample: My friend is kind, funny, and smart.' },
+      { q: 'What is your favorite school subject and why?', hint: 'Sample: I like English because it is fun.' },
+      { q: 'What did you eat for breakfast today?', hint: 'Sample: I ate fried rice and drank milk.' }
+    ];
+
+    const BUILTIN_CHALLENGES = [
+      { q: 'Name 3 fruits that are RED or YELLOW in 10 seconds!', hint: 'Sample: Apple, strawberry, banana, mango.' },
+      { q: 'Spell the word "ELEPHANT" out loud!', hint: 'E - L - E - P - H - A - N - T' },
+      { q: 'Count backwards from 15 to 1 in English!', hint: '15, 14, 13 ... 1!' },
+      { q: 'Name 4 things you can find inside a school bag!', hint: 'Sample: Book, pen, pencil, ruler, eraser.' },
+      { q: 'Make a complete English sentence using the word "BECAUSE"!', hint: 'Sample: I am happy because it is Friday.' },
+      { q: 'Act out an animal without speaking — let others guess in English!', hint: 'Try a frog, cat, bird, or elephant!' },
+      { q: 'Say 3 words that start with the letter "S"!', hint: 'Sample: Sun, smile, star, school.' },
+      { q: 'Say the 7 days of the week from Monday to Sunday!', hint: 'Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.' },
+      { q: 'Name 3 animals that can swim in the water!', hint: 'Sample: Fish, dolphin, duck, frog.' },
+      { q: 'Stand up and say 2 nice compliments to a classmate in English!', hint: 'Sample: You are very kind! / Great job today!' }
+    ];
+
+    function getStepCardType(squareNum) {
+      if (squareNum === 100) return 'question';
+      const mod = (squareNum - 2) % 3;
+      if (mod === 0) return 'question';
+      if (mod === 1) return 'speaking';
+      return 'challenge';
+    }
+
+    /**
+     * =========================================================================
+     * 3. WEB AUDIO API SYNTHESIZER
+     * =========================================================================
+     */
+    class SoundFX {
+      constructor() { this.enabled = true; this.ctx = null; }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.14, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+      diceTick() { this.playTone(270 + Math.random() * 230, 'triangle', 0.05, 0.1); }
+      step(s = 1) { this.playTone(370 + (s % 6) * 35, 'sine', 0.09, 0.13); }
+      cardPop() { this.playTone(523.25, 'sine', 0.1, 0.12, 0); this.playTone(659.25, 'sine', 0.14, 0.12, 0.07); }
+      correct() { this.playTone(587.33, 'triangle', 0.12, 0.18, 0); this.playTone(880, 'triangle', 0.25, 0.2, 0.1); }
+      wrong() { this.playTone(240, 'sawtooth', 0.18, 0.12, 0); this.playTone(185, 'sawtooth', 0.26, 0.12, 0.14); }
+      ladder() { [392, 493.88, 587.33, 783.99, 987.77].forEach((n, i) => this.playTone(n, 'triangle', 0.16, 0.16, i * 0.085)); }
+      snake() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(135, now + 0.55);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      }
+      win() {
+        [{ f: 523.25, d: 0.14, t: 0 }, { f: 659.25, d: 0.14, t: 0.14 }, { f: 783.99, d: 0.14, t: 0.28 }, { f: 1046.5, d: 0.45, t: 0.44 }]
+          .forEach(m => this.playTone(m.f, 'triangle', m.d, 0.2, m.t));
+      }
+    }
+    const sfx = new SoundFX();
+
+    /**
+     * =========================================================================
+     * 4. GAME STATE & STORAGE MANAGEMENT
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'snakes_ladders_english_custom_cards_v2';
+    const STORAGE_KEY_OLD = 'snakes_ladders_english_custom_q_v1';
+
+    const state = {
+      mode: 'bot',
+      topic: 'all',
+      players: [],
+      currentPlayer: 0,
+      isBusy: false,
+      gameOver: false,
+      round: 1,
+      questionDeck: [],
+      customCards: [],     // { type: 'question'|'speaking'|'challenge', q, opts?, ans?, hint? }
+      customOnly: false,
+      activeChallenge: null,
+      botTimer: null
+    };
+
+    function loadCustomCards() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.cards)) {
+            state.customCards = parsed.cards;
+            state.customOnly = Boolean(parsed.customOnly);
+          }
+        } else {
+          // Migrate old v1 questions if present
+          const oldRaw = localStorage.getItem(STORAGE_KEY_OLD);
+          if (oldRaw) {
+            const oldArr = JSON.parse(oldRaw);
+            if (Array.isArray(oldArr)) {
+              state.customCards = oldArr.map(item => ({ type: 'question', q: item.q, opts: item.opts, ans: item.ans }));
+            }
+          }
+        }
+      } catch (e) {
+        state.customCards = [];
+      }
+      updateCustomBadges();
+    }
+
+    function saveCustomCards() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cards: state.customCards,
+          customOnly: state.customOnly
+        }));
+      } catch (e) {}
+      updateCustomBadges();
+    }
+
+    function updateCustomBadges() {
+      document.getElementById('custom-count-badge').textContent = state.customCards.length;
+      document.getElementById('custom-list-count').textContent = state.customCards.length;
+      const mixBtn = document.getElementById('btn-deck-mix');
+      const onlyBtn = document.getElementById('btn-deck-only');
+      if (state.customOnly) {
+        onlyBtn.className = 'px-3 py-1 rounded-full text-xs font-extrabold border-2 border-purple-500 bg-purple-500 text-white';
+        mixBtn.className = 'px-3 py-1 rounded-full text-xs font-extrabold border-2 border-purple-300 bg-white text-purple-900';
+      } else {
+        mixBtn.className = 'px-3 py-1 rounded-full text-xs font-extrabold border-2 border-purple-500 bg-purple-500 text-white';
+        onlyBtn.className = 'px-3 py-1 rounded-full text-xs font-extrabold border-2 border-purple-300 bg-white text-purple-900';
+      }
+    }
+
+    function buildShuffledDeck() {
+      const customQ = state.customCards
+        .filter(c => c.type === 'question')
+        .map(cq => ({ type: 'question', topic: 'custom', label: '❓ Custom Question', q: cq.q, opts: cq.opts, ans: cq.ans }));
+
+      let pool = [];
+      if (state.customOnly && customQ.length > 0) {
+        pool = [...customQ];
+      } else {
+        const built = state.topic === 'all'
+          ? [...BUILTIN_QUESTIONS]
+          : BUILTIN_QUESTIONS.filter(item => item.topic === state.topic);
+        pool = [...built.map(b => ({ ...b, type: 'question', label: '❓ ' + b.label })), ...customQ];
+      }
+      if (pool.length === 0) pool = BUILTIN_QUESTIONS.map(b => ({ ...b, type: 'question', label: '❓ ' + b.label }));
+
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      state.questionDeck = pool;
+    }
+
+    function drawCardForSquare(squareNum) {
+      const cardType = getStepCardType(squareNum);
+
+      if (cardType === 'speaking') {
+        const custom = state.customCards.filter(c => c.type === 'speaking');
+        let pool = (state.customOnly && custom.length) ? custom : [...custom, ...BUILTIN_SPEAKING];
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        return { type: 'speaking', label: '💬 Speaking Card', q: pick.q, hint: pick.hint || '' };
+      }
+
+      if (cardType === 'challenge') {
+        const custom = state.customCards.filter(c => c.type === 'challenge');
+        let pool = (state.customOnly && custom.length) ? custom : [...custom, ...BUILTIN_CHALLENGES];
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        return { type: 'challenge', label: '⭐ Challenge Card', q: pick.q, hint: pick.hint || '' };
+      }
+
+      if (state.questionDeck.length === 0) buildShuffledDeck();
+      return state.questionDeck.pop();
+    }
+
+    /**
+     * =========================================================================
+     * 5. BOARD & SVG RENDERING
+     * =========================================================================
+     */
+    const boardGrid = document.getElementById('board-grid');
+    const boardOverlay = document.getElementById('board-overlay');
+    const pawnsLayer = document.getElementById('pawns-layer');
+    const diceBox = document.getElementById('dice-box');
+    const btnRoll = document.getElementById('btn-roll');
+    const statusBanner = document.getElementById('status-banner');
+    const moveLog = document.getElementById('move-log');
+
+    function getTileCenterPercent(tileNum) {
+      const clamped = Math.max(1, Math.min(100, tileNum));
+      const zeroIdx = clamped - 1;
+      const rowFromBottom = Math.floor(zeroIdx / 10);
+      const colInRow = zeroIdx % 10;
+      const actualCol = rowFromBottom % 2 === 0 ? colInRow : 9 - colInRow;
+      const actualRowFromTop = 9 - rowFromBottom;
+      return { x: actualCol * 10 + 5, y: actualRowFromTop * 10 + 5 };
+    }
+
+    function buildBoard() {
+      boardGrid.innerHTML = '';
+      const pastelColors = ['bg-[#E8F8F0]', 'bg-[#FDECE2]', 'bg-[#FEF7DC]', 'bg-[#F1ECFA]', 'bg-[#E5F3FD]'];
+
+      for (let visualRow = 0; visualRow < 10; visualRow++) {
+        const rowFromBottom = 9 - visualRow;
+        for (let visualCol = 0; visualCol < 10; visualCol++) {
+          const colInRow = rowFromBottom % 2 === 0 ? visualCol : 9 - visualCol;
+          const tileNum = rowFromBottom * 10 + colInRow + 1;
+
+          const cell = document.createElement('div');
+          const colorClass = pastelColors[(rowFromBottom + visualCol) % pastelColors.length];
+          const stepType = getStepCardType(tileNum);
+          const stepIcon = stepType === 'speaking' ? '💬' : (stepType === 'challenge' ? '⭐' : '❓');
+
+          let extraClass = '';
+          let badgeHTML = `<span class="text-[8px] sm:text-[9px] opacity-75">${stepIcon}</span>`;
+
+          if (tileNum === 1) {
+            extraClass = '!bg-amber-200 ring-inset ring-2 ring-amber-500';
+            badgeHTML = `<span class="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-tighter text-amber-950 bg-amber-300 px-1 rounded">START</span>`;
+          } else if (tileNum === 100) {
+            extraClass = '!bg-emerald-200 ring-inset ring-2 ring-emerald-500';
+            badgeHTML = `<span class="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-tighter text-emerald-950 bg-emerald-300 px-1 rounded">GOAL 🏆</span>`;
+          } else if (LADDERS[tileNum]) {
+            badgeHTML = `<span class="text-[8px] sm:text-[9px] font-extrabold text-emerald-700">▲${LADDERS[tileNum]}</span>`;
+          } else if (SNAKES[tileNum]) {
+            badgeHTML = `<span class="text-[8px] sm:text-[9px] font-extrabold text-rose-600">▼${SNAKES[tileNum]}</span>`;
+          }
+
+          cell.className = `relative border border-[#E4D5BE]/80 p-0.5 sm:p-1 flex flex-col justify-between ${colorClass} ${extraClass}`;
+          cell.innerHTML = `
+            <span class="text-[10px] sm:text-xs font-extrabold leading-none ${tileNum === 100 ? 'text-emerald-950' : 'text-[#6B5B53]'}">${tileNum}</span>
+            <div class="self-end leading-none">${badgeHTML}</div>
+          `;
+          boardGrid.appendChild(cell);
+        }
+      }
+      renderSnakesAndLaddersSVG();
+    }
+
+    function renderSnakesAndLaddersSVG() {
+      let svgContent = `
+        <defs>
+          <filter id="dropShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#362C28" flood-opacity="0.22"/>
+          </filter>
+        </defs>
+      `;
+
+      Object.entries(LADDERS).forEach(([startStr, endNum]) => {
+        const start = getTileCenterPercent(Number(startStr));
+        const end = getTileCenterPercent(endNum);
+        const x1 = start.x * 10, y1 = start.y * 10;
+        const x2 = end.x * 10, y2 = end.y * 10;
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        const nx = (-dy / len) * 14, ny = (dx / len) * 14;
+        const rungCount = Math.max(4, Math.floor(len / 34));
+        let rungsSVG = '';
+        for (let i = 1; i < rungCount; i++) {
+          const t = i / rungCount;
+          const rx = x1 + dx * t, ry = y1 + dy * t;
+          rungsSVG += `
+            <line x1="${rx - nx}" y1="${ry - ny}" x2="${rx + nx}" y2="${ry + ny}" stroke="#9A5B25" stroke-width="6.5" stroke-linecap="round" />
+            <line x1="${rx - nx}" y1="${ry - ny}" x2="${rx + nx}" y2="${ry + ny}" stroke="#EAB676" stroke-width="2.5" stroke-linecap="round" />
+          `;
+        }
+        svgContent += `
+          <g filter="url(#dropShadow)" opacity="0.94">
+            ${rungsSVG}
+            <line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}" stroke="#7C4418" stroke-width="8" stroke-linecap="round" />
+            <line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}" stroke="#D99B52" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}" stroke="#7C4418" stroke-width="8" stroke-linecap="round" />
+            <line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}" stroke="#D99B52" stroke-width="3.5" stroke-linecap="round" />
+          </g>
+        `;
+      });
+
+      Object.entries(SNAKES).forEach(([headStr, tailNum], index) => {
+        const head = getTileCenterPercent(Number(headStr));
+        const tail = getTileCenterPercent(tailNum);
+        const theme = SNAKE_THEMES[index % SNAKE_THEMES.length];
+        const hx = head.x * 10, hy = head.y * 10;
+        const tx = tail.x * 10, ty = tail.y * 10;
+        const dx = tx - hx, dy = ty - hy;
+        const len = Math.hypot(dx, dy);
+        const perpX = -dy / len, perpY = dx / len;
+        const waveAmp = Math.min(68, Math.max(32, len * 0.2));
+        const dir = index % 2 === 0 ? 1 : -1;
+        const c1x = hx + dx * 0.32 + perpX * waveAmp * dir;
+        const c1y = hy + dy * 0.32 + perpY * waveAmp * dir;
+        const c2x = hx + dx * 0.68 - perpX * waveAmp * dir;
+        const c2y = hy + dy * 0.68 - perpY * waveAmp * dir;
+        const pathD = `M ${hx} ${hy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`;
+        const headAngle = Math.atan2(c1y - hy, c1x - hx) * (180 / Math.PI);
+        svgContent += `
+          <g filter="url(#dropShadow)" opacity="0.95">
+            <path d="${pathD}" fill="none" stroke="#362C28" stroke-width="20" stroke-linecap="round" />
+            <path d="${pathD}" fill="none" stroke="${theme.body}" stroke-width="15" stroke-linecap="round" />
+            <path d="${pathD}" fill="none" stroke="${theme.stripe}" stroke-width="7" stroke-linecap="round" stroke-dasharray="10 18" />
+            <g transform="translate(${hx}, ${hy}) rotate(${headAngle})">
+              <path d="M -14 0 L -26 -5 M -21 -2.5 L -26 5" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" />
+              <ellipse cx="0" cy="0" rx="16" ry="13" fill="${theme.body}" stroke="#362C28" stroke-width="3" />
+              <circle cx="-5" cy="-6" r="4" fill="#FFFFFF" stroke="#362C28" stroke-width="1.5" />
+              <circle cx="-6" cy="-6" r="2" fill="#1E1B18" />
+              <circle cx="-5" cy="6" r="4" fill="#FFFFFF" stroke="#362C28" stroke-width="1.5" />
+              <circle cx="-6" cy="6" r="2" fill="#1E1B18" />
+            </g>
+          </g>
+        `;
+      });
+
+      boardOverlay.innerHTML = svgContent;
+    }
+
+    function createPawnElements() {
+      pawnsLayer.innerHTML = '';
+      state.players.forEach((p, idx) => {
+        const pawn = document.createElement('div');
+        pawn.id = `pawn-${idx}`;
+        pawn.className = `player-pawn absolute w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br ${p.gradient} border-[3px] border-white shadow-[0_4px_8px_rgba(0,0,0,0.3)] flex items-center justify-center text-base sm:text-lg`;
+        pawn.style.left = '5%';
+        pawn.style.top = '95%';
+        pawn.style.transform = 'translate(-50%, -50%)';
+        pawn.innerHTML = `<span>${p.emoji}</span><span class="absolute -bottom-1.5 px-1.5 bg-[#362C28] text-white text-[8px] font-extrabold rounded-full leading-tight">${p.tag}</span>`;
+        pawnsLayer.appendChild(pawn);
+      });
+    }
+
+    function updatePawnsPosition(isGliding = false) {
+      const offsets = [{ x: -1.3, y: -1.1 }, { x: 1.3, y: -1.1 }, { x: -1.3, y: 1.1 }, { x: 1.3, y: 1.1 }];
+      state.players.forEach((p, idx) => {
+        const el = document.getElementById(`pawn-${idx}`);
+        if (!el) return;
+        el.classList.toggle('gliding', isGliding);
+        const center = getTileCenterPercent(p.pos);
+        const sameTileCount = state.players.filter(other => other.pos === p.pos).length;
+        const off = sameTileCount > 1 ? offsets[idx % offsets.length] : { x: 0, y: 0 };
+        el.style.left = `${center.x + off.x}%`;
+        el.style.top = `${center.y + off.y}%`;
+        el.style.zIndex = state.currentPlayer === idx ? '30' : '20';
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 6. UI UPDATES
+     * =========================================================================
+     */
+    function renderDiceFace(value) {
+      const activePips = DICE_PIPS[value] || [5];
+      diceBox.querySelectorAll('.pip').forEach(pip => {
+        const idx = Number(pip.dataset.pip);
+        pip.classList.toggle('opacity-100', activePips.includes(idx));
+        pip.classList.toggle('opacity-0', !activePips.includes(idx));
+      });
+    }
+
+    function renderScoreboard() {
+      const list = document.getElementById('scoreboard-list');
+      list.innerHTML = '';
+      state.players.forEach((p, idx) => {
+        const isActive = state.currentPlayer === idx && !state.gameOver;
+        const totalAnswered = p.correct + p.wrong;
+        const acc = totalAnswered > 0 ? Math.round((p.correct / totalAnswered) * 100) : 100;
+        const card = document.createElement('div');
+        card.className = `p-2.5 rounded-xl border-2 transition-all ${
+          isActive ? 'border-[#FF7A59] bg-orange-50 shadow-xs scale-[1.01]' : 'border-[#E4D5BE] bg-[#FFFDF9] opacity-85'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 shrink-0 rounded-full bg-gradient-to-br ${p.gradient} text-white flex items-center justify-center text-base shadow-xs">${p.emoji}</span>
+              <div class="truncate">
+                <p class="font-extrabold text-xs sm:text-sm text-[#362C28] truncate">${escapeHTML(p.name)}</p>
+                <p class="text-[10px] font-extrabold ${isActive ? 'text-[#D94E34]' : 'text-[#8A7970]'}">
+                  ${isActive ? (p.isBot ? '🤖 Bot\'s turn...' : '⭐ Your turn!') : `✅ ${p.correct} | ❌ ${p.wrong} (${acc}%)`}
+                </p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block text-[9px] uppercase font-extrabold text-[#8A7970]">Square</span>
+              <span class="font-display text-lg font-bold text-[#362C28] leading-none">${p.pos}</span>
+            </div>
+          </div>
+          ${p.streak >= 2 ? `<div class="mt-1 text-[10px] font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full inline-block">🔥 ${p.streak} Streak!</div>` : ''}
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function addLog(message, type = 'normal') {
+      const styles = {
+        normal: 'bg-[#F9F3E8] text-[#4A3C38]',
+        correct: 'bg-emerald-100 text-emerald-950 border border-emerald-200',
+        wrong: 'bg-rose-100 text-rose-950 border border-rose-200',
+        ladder: 'bg-teal-100 text-teal-950 border border-teal-300',
+        snake: 'bg-orange-100 text-orange-950 border border-orange-300',
+        win: 'bg-amber-300 text-amber-950'
+      };
+      const li = document.createElement('li');
+      li.className = `py-1.5 px-2.5 rounded-lg ${styles[type] || styles.normal}`;
+      li.textContent = message;
+      moveLog.prepend(li);
+      while (moveLog.children.length > 30) moveLog.removeChild(moveLog.lastChild);
+    }
+
+    function refreshControlsUI() {
+      const current = state.players[state.currentPlayer];
+      document.getElementById('turn-counter-badge').textContent = `Round ${state.round}`;
+      const topicLabels = {
+        all: 'All Challenges (Mixed)',
+        vocab: 'Translation & Vocabulary',
+        grammar: 'Grammar & Sentences',
+        conversation: 'Conversation & Opposites'
+      };
+      document.getElementById('active-topic-label').textContent = state.customOnly
+        ? 'Custom Cards Only'
+        : (topicLabels[state.topic] || topicLabels.all);
+
+      const disable = state.isBusy || state.gameOver || (current && current.isBot);
+      btnRoll.disabled = disable;
+      diceBox.disabled = disable;
+      diceBox.classList.toggle('opacity-70', disable);
+      diceBox.classList.toggle('cursor-not-allowed', disable);
+      renderScoreboard();
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    /**
+     * =========================================================================
+     * 7. CORE GAMEPLAY LOOP
+     * =========================================================================
+     */
+    async function handleRollTurn() {
+      if (state.isBusy || state.gameOver) return;
+      const player = state.players[state.currentPlayer];
+      if (!player) return;
+
+      state.isBusy = true;
+      refreshControlsUI();
+      statusBanner.textContent = `${player.emoji} ${player.name} is rolling the dice...`;
+      diceBox.classList.add('dice-rolling');
+
+      for (let i = 0; i < 8; i++) {
+        renderDiceFace(Math.floor(Math.random() * 6) + 1);
+        sfx.diceTick();
+        await wait(65);
+      }
+
+      const diceValue = Math.floor(Math.random() * 6) + 1;
+      renderDiceFace(diceValue);
+      diceBox.classList.remove('dice-rolling');
+      statusBanner.textContent = `🎲 ${player.name} rolled a ${diceValue}!`;
+      await wait(240);
+
+      let currentPos = player.pos;
+      let direction = 1;
+      const pawnEl = document.getElementById(`pawn-${state.currentPlayer}`);
+
+      for (let s = 1; s <= diceValue; s++) {
+        if (currentPos === 100 && direction === 1) direction = -1;
+        currentPos += direction;
+        player.pos = currentPos;
+        if (pawnEl) {
+          pawnEl.classList.remove('pawn-hopping');
+          void pawnEl.offsetWidth;
+          pawnEl.classList.add('pawn-hopping');
+        }
+        updatePawnsPosition(false);
+        renderScoreboard();
+        sfx.step(s);
+        await wait(220);
+      }
+
+      addLog(direction === -1
+        ? `↩️ ${player.name} rolled ${diceValue} and bounced back to square ${currentPos}.`
+        : `🎲 ${player.name} rolled ${diceValue} → moved to square ${currentPos}.`);
+
+      await wait(240);
+      const answeredCorrectly = await presentStepCard(player, currentPos);
+
+      if (answeredCorrectly) {
+        player.correct += 1;
+        player.streak += 1;
+        addLog(`✅ ${player.name} completed the card! (Streak: ${player.streak})`, 'correct');
+        renderScoreboard();
+
+        if (player.pos === 100) { finishGameWithWinner(player); return; }
+
+        if (LADDERS[player.pos]) {
+          const dest = LADDERS[player.pos];
+          statusBanner.textContent = `🪜 Awesome! ${player.name} climbs the ladder (${player.pos} → ${dest})!`;
+          addLog(`🪜 ${player.name} climbed the ladder from ${player.pos} to ${dest}!`, 'ladder');
+          await wait(250);
+          sfx.ladder();
+          player.pos = dest;
+          updatePawnsPosition(true);
+          renderScoreboard();
+          await wait(760);
+          if (player.pos === 100) { finishGameWithWinner(player); return; }
+        } else if (SNAKES[player.pos]) {
+          const dest = SNAKES[player.pos];
+          statusBanner.textContent = `🐍 Oh no! ${player.name} slides down the snake (${player.pos} → ${dest})!`;
+          addLog(`🐍 ${player.name} slid down a snake from ${player.pos} to ${dest}.`, 'snake');
+          await wait(250);
+          sfx.snake();
+          player.pos = dest;
+          updatePawnsPosition(true);
+          renderScoreboard();
+          await wait(760);
+        }
+      } else {
+        player.wrong += 1;
+        player.streak = 0;
+        const hadLadder = Boolean(LADDERS[player.pos]);
+        const targetBack = Math.max(1, player.pos - 2);
+        const stepsBack = player.pos - targetBack;
+        addLog(`❌ ${player.name} missed${hadLadder ? ' (ladder cancelled!)' : ''} → moved back ${stepsBack} to ${targetBack}.`, 'wrong');
+        statusBanner.textContent = `❌ Oops! ${player.name} steps back to square ${targetBack}.`;
+        for (let b = 0; b < stepsBack; b++) {
+          player.pos -= 1;
+          updatePawnsPosition(false);
+          renderScoreboard();
+          sfx.step(1);
+          await wait(240);
+        }
+        if (SNAKES[player.pos]) {
+          const dest = SNAKES[player.pos];
+          statusBanner.textContent = `🐍 Double trouble! Landed on a snake (${player.pos} → ${dest})!`;
+          addLog(`🐍 ${player.name} slid down a snake from ${player.pos} to ${dest}.`, 'snake');
+          await wait(250);
+          sfx.snake();
+          player.pos = dest;
+          updatePawnsPosition(true);
+          renderScoreboard();
+          await wait(760);
+        }
+      }
+
+      const nextIdx = (state.currentPlayer + 1) % state.players.length;
+      if (nextIdx === 0) state.round += 1;
+      state.currentPlayer = nextIdx;
+      state.isBusy = false;
+
+      const nextPlayer = state.players[state.currentPlayer];
+      statusBanner.textContent = nextPlayer.isBot
+        ? `🤖 ${nextPlayer.name}'s turn — Bot is getting ready...`
+        : `${nextPlayer.emoji} ${nextPlayer.name}'s Turn! Roll the dice!`;
+      refreshControlsUI();
+      if (nextPlayer.isBot) scheduleBotTurn();
+    }
+
+    function scheduleBotTurn() {
+      clearTimeout(state.botTimer);
+      state.botTimer = setTimeout(() => {
+        if (!state.gameOver && !state.isBusy && state.players[state.currentPlayer]?.isBot) handleRollTurn();
+      }, 900);
+    }
+
+    /**
+     * =========================================================================
+     * 8. STEP CARD MODAL CONTROLLER (QUESTION / SPEAKING / CHALLENGE)
+     * =========================================================================
+     */
+    function presentStepCard(player, squareNum) {
+      return new Promise(resolve => {
+        const card = drawCardForSquare(squareNum);
+        const modal = document.getElementById('challenge-modal');
+        const avatarEl = document.getElementById('challenge-player-avatar');
+        const nameEl = document.getElementById('challenge-player-name');
+        const squareEl = document.getElementById('challenge-square-info');
+        const pillEl = document.getElementById('challenge-category-pill');
+        const hintEl = document.getElementById('challenge-tile-hint');
+        const qTextEl = document.getElementById('challenge-question-text');
+        const sampleHintEl = document.getElementById('challenge-sample-hint');
+        const optionsGrid = document.getElementById('challenge-options-grid');
+        const openActions = document.getElementById('challenge-open-actions');
+        const btnToggleHint = document.getElementById('btn-toggle-hint');
+        const btnMarkDone = document.getElementById('btn-mark-done');
+        const btnMarkMiss = document.getElementById('btn-mark-miss');
+        const feedbackEl = document.getElementById('challenge-feedback');
+        const kbHintEl = document.getElementById('challenge-keyboard-hint');
+
+        avatarEl.textContent = player.emoji;
+        nameEl.textContent = `${player.name}'s Turn`;
+        squareEl.textContent = `Landed on Square ${squareNum}`;
+        pillEl.textContent = card.label;
+        qTextEl.textContent = card.q;
+
+        if (card.type === 'speaking') {
+          pillEl.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-purple-100 text-purple-900 border border-purple-300';
+        } else if (card.type === 'challenge') {
+          pillEl.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-950 border border-amber-300';
+        } else {
+          pillEl.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900 border border-sky-300';
+        }
+
+        if (LADDERS[squareNum]) {
+          hintEl.className = 'mb-3 py-1.5 px-3 rounded-xl text-xs font-extrabold text-center bg-emerald-100 text-emerald-900 border border-emerald-300';
+          hintEl.textContent = `🪜 Ladder Square! Complete this card to climb to Square ${LADDERS[squareNum]}!`;
+          hintEl.classList.remove('hidden');
+        } else if (SNAKES[squareNum]) {
+          hintEl.className = 'mb-3 py-1.5 px-3 rounded-xl text-xs font-extrabold text-center bg-rose-100 text-rose-900 border border-rose-300';
+          hintEl.textContent = `🐍 Snake Square! Complete this card first, then slide to Square ${SNAKES[squareNum]}.`;
+          hintEl.classList.remove('hidden');
+        } else if (squareNum === 100) {
+          hintEl.className = 'mb-3 py-1.5 px-3 rounded-xl text-xs font-extrabold text-center bg-amber-100 text-amber-950 border border-amber-300';
+          hintEl.textContent = `🏆 Final Championship Card! Complete it to win the game!`;
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.classList.add('hidden');
+        }
+
+        feedbackEl.classList.add('hidden');
+        sampleHintEl.classList.add('hidden');
+        optionsGrid.innerHTML = '';
+
+        let answered = false;
+
+        const finishCard = (isCorrect, customFeedback) => {
+          if (answered) return;
+          answered = true;
+          state.activeChallenge = null;
+
+          if (isCorrect) {
+            sfx.correct();
+            feedbackEl.className = 'p-3.5 rounded-2xl border-2 border-emerald-400 bg-emerald-100 text-emerald-950 text-center font-extrabold text-sm';
+            feedbackEl.textContent = customFeedback || `🎉 Awesome! Great job, ${player.name}!`;
+          } else {
+            sfx.wrong();
+            feedbackEl.className = 'p-3.5 rounded-2xl border-2 border-rose-300 bg-rose-100 text-rose-950 text-center font-extrabold text-sm';
+            feedbackEl.textContent = customFeedback || `💡 Good try! Moving back 2 spaces.`;
+          }
+          feedbackEl.classList.remove('hidden');
+
+          setTimeout(() => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            resolve(isCorrect);
+          }, isCorrect ? 1100 : 1650);
+        };
+
+        if (card.type === 'question') {
+          optionsGrid.classList.remove('hidden');
+          openActions.classList.add('hidden');
+          openActions.classList.remove('flex');
+          kbHintEl.classList.remove('hidden');
+
+          const letters = ['A', 'B', 'C', 'D'];
+          const submitAnswer = (chosenIdx) => {
+            if (answered) return;
+            const isCorrect = chosenIdx === card.ans;
+            optionsGrid.querySelectorAll('button').forEach((btn, i) => {
+              btn.disabled = true;
+              if (i === card.ans) {
+                btn.className = 'p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-200 text-emerald-950 font-extrabold text-sm sm:text-base text-left flex items-center gap-2.5 shadow-xs';
+              } else if (i === chosenIdx && !isCorrect) {
+                btn.className = 'p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-200 text-rose-950 font-extrabold text-sm sm:text-base text-left flex items-center gap-2.5 opacity-90';
+              } else {
+                btn.className = 'p-3.5 rounded-2xl border-2 border-[#E4D5BE] bg-white text-[#8A7970] font-bold text-sm sm:text-base text-left flex items-center gap-2.5 opacity-55';
+              }
+            });
+            finishCard(isCorrect, isCorrect
+              ? `🎉 Correct! Great job, ${player.name}!`
+              : `💡 Good try! The correct answer is "${card.opts[card.ans]}". Moving back 2 spaces.`);
+          };
+
+          card.opts.forEach((optText, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = player.isBot;
+            btn.className = 'btn-toy p-3.5 rounded-2xl border-2 border-[#E4D5BE] bg-white hover:bg-amber-50 hover:border-amber-400 text-[#362C28] font-extrabold text-sm sm:text-base text-left flex items-center gap-2.5 shadow-[0_3px_0_#D8C7AE] disabled:cursor-default';
+            btn.innerHTML = `<span class="w-7 h-7 shrink-0 rounded-lg bg-[#F4ECE0] border border-[#D4C3AD] flex items-center justify-center text-xs font-extrabold text-[#362C28]">${letters[idx]}</span><span>${escapeHTML(optText)}</span>`;
+            btn.addEventListener('click', () => submitAnswer(idx));
+            optionsGrid.appendChild(btn);
+          });
+
+          state.activeChallenge = { submitAnswer, isBot: player.isBot };
+
+          if (player.isBot) {
+            setTimeout(() => {
+              if (answered) return;
+              if (Math.random() < 0.75) submitAnswer(card.ans);
+              else {
+                const wrong = [0, 1, 2, 3].filter(i => i !== card.ans);
+                submitAnswer(wrong[Math.floor(Math.random() * wrong.length)]);
+              }
+            }, 1600);
+          }
+        } else {
+          // Speaking or Challenge card
+          optionsGrid.classList.add('hidden');
+          openActions.classList.remove('hidden');
+          openActions.classList.add('flex');
+          kbHintEl.classList.add('hidden');
+
+          if (card.hint) {
+            sampleHintEl.textContent = '💡 ' + card.hint;
+            btnToggleHint.textContent = '💡 Show Hint / Sample Answer';
+            btnToggleHint.classList.remove('hidden');
+            btnToggleHint.onclick = () => {
+              const hidden = sampleHintEl.classList.contains('hidden');
+              sampleHintEl.classList.toggle('hidden', !hidden);
+              btnToggleHint.textContent = hidden ? '🙈 Hide Hint' : '💡 Show Hint / Sample Answer';
+            };
+          } else {
+            btnToggleHint.classList.add('hidden');
+          }
+
+          btnMarkDone.disabled = player.isBot;
+          btnMarkMiss.disabled = player.isBot;
+          btnMarkDone.onclick = () => finishCard(true, `🎉 Awesome ${card.type}! Great job, ${player.name}!`);
+          btnMarkMiss.onclick = () => finishCard(false, `💡 Nice try! Moving back 2 spaces.`);
+
+          if (player.isBot) {
+            setTimeout(() => {
+              if (answered) return;
+              finishCard(Math.random() < 0.8, `🤖 Robo Bear completed the ${card.type}!`);
+            }, 1600);
+          }
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        sfx.cardPop();
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 9. VICTORY & CONFETTI CELEBRATION
+     * =========================================================================
+     */
+    function finishGameWithWinner(winner) {
+      state.gameOver = true;
+      state.isBusy = false;
+      refreshControlsUI();
+      sfx.win();
+      addLog(`🏆 ${winner.name} reached Square 100 and won the English Adventure!`, 'win');
+      statusBanner.textContent = `🏆 Congratulations! ${winner.name} Wins!`;
+      document.getElementById('win-emoji').textContent = winner.emoji;
+      document.getElementById('win-title').textContent = `${winner.name} Wins!`;
+      document.getElementById('win-subtitle').textContent = `Fantastic English skills! Reached Square 100 in ${state.round} rounds.`;
+      document.getElementById('win-stats-summary').innerHTML = state.players.map(p => {
+        const total = p.correct + p.wrong;
+        const acc = total > 0 ? Math.round((p.correct / total) * 100) : 100;
+        return `<div class="flex items-center justify-between text-xs font-extrabold py-1 border-b last:border-b-0 border-[#F2E8D8]"><span>${p.emoji} ${escapeHTML(p.name)} (Square ${p.pos})</span><span class="text-emerald-700">✅ ${p.correct} / ${total} (${acc}%)</span></div>`;
+      }).join('');
+      const winModal = document.getElementById('win-modal');
+      winModal.classList.remove('hidden');
+      winModal.classList.add('flex');
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      const colors = ['#FF7A59', '#4EA8DE', '#FFBE0B', '#52B788', '#F472B6', '#A78BFA'];
+      for (let i = 0; i < 55; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece rounded-sm';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.width = `${6 + Math.random() * 8}px`;
+        piece.style.height = `${10 + Math.random() * 10}px`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${1.8 + Math.random() * 1.8}s`;
+        piece.style.animationDelay = `${Math.random() * 0.4}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4000);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 10. SETUP MODAL & CUSTOMIZE CARDS CONTROLLERS
+     * =========================================================================
+     */
+    let selectedSetupMode = 'bot';
+    let selectedSetupTopic = 'all';
+    let selectedCustomType = 'question';
+
+    function renderSetupPlayerInputs() {
+      const container = document.getElementById('player-inputs-container');
+      const count = selectedSetupMode === 'bot' ? 2 : Number(selectedSetupMode[0]);
+      container.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const char = CHARACTERS[i];
+        const isBotSlot = selectedSetupMode === 'bot' && i === 1;
+        const defaultVal = isBotSlot ? 'Robo Bear (Bot)' : char.defaultName;
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 bg-white p-2 rounded-xl border-2 border-[#E4D5BE]';
+        row.innerHTML = `<span class="w-8 h-8 shrink-0 rounded-full bg-gradient-to-br ${char.gradient} text-white flex items-center justify-center text-base">${char.emoji}</span><input type="text" data-player-idx="${i}" value="${defaultVal}" ${isBotSlot ? 'readonly' : ''} maxlength="22" class="w-full text-xs sm:text-sm font-extrabold text-[#362C28] bg-transparent focus:outline-none ${isBotSlot ? 'opacity-70' : ''}" />`;
+        container.appendChild(row);
+      }
+    }
+
+    function startNewGameFromSetup() {
+      clearTimeout(state.botTimer);
+      state.mode = selectedSetupMode;
+      state.topic = selectedSetupTopic;
+      state.players = Array.from(document.querySelectorAll('#player-inputs-container input')).map((input, idx) => {
+        const char = CHARACTERS[idx];
+        const isBot = state.mode === 'bot' && idx === 1;
+        return {
+          name: input.value.trim() || (isBot ? 'Robo Bear (Bot)' : char.defaultName),
+          emoji: char.emoji, tag: isBot ? 'BOT' : char.tag, gradient: char.gradient, badgeBg: char.badgeBg,
+          pos: 1, correct: 0, wrong: 0, streak: 0, isBot
+        };
+      });
+      state.currentPlayer = 0;
+      state.isBusy = false;
+      state.gameOver = false;
+      state.round = 1;
+      state.activeChallenge = null;
+      buildShuffledDeck();
+      createPawnElements();
+      updatePawnsPosition(false);
+      renderDiceFace(1);
+      document.getElementById('setup-modal').classList.add('hidden');
+      document.getElementById('setup-modal').classList.remove('flex');
+      document.getElementById('close-setup').classList.remove('hidden');
+      document.getElementById('win-modal').classList.add('hidden');
+      document.getElementById('win-modal').classList.remove('flex');
+      moveLog.innerHTML = '';
+      addLog(`✨ Adventure started! ${state.players[0].emoji} ${state.players[0].name} goes first.`);
+      statusBanner.textContent = `${state.players[0].emoji} ${state.players[0].name}'s Turn! Roll the dice or press Spacebar.`;
+      refreshControlsUI();
+    }
+
+    function setCustomTypeTab(ctype) {
+      selectedCustomType = ctype;
+      document.querySelectorAll('.ctype-tab').forEach(b => {
+        const t = b.dataset.ctype;
+        const active = t === ctype;
+        if (active && t === 'question') b.className = 'ctype-tab py-2 rounded-xl border-2 text-xs font-extrabold bg-sky-200 border-sky-500 text-sky-950';
+        else if (active && t === 'speaking') b.className = 'ctype-tab py-2 rounded-xl border-2 text-xs font-extrabold bg-purple-200 border-purple-500 text-purple-950';
+        else if (active && t === 'challenge') b.className = 'ctype-tab py-2 rounded-xl border-2 text-xs font-extrabold bg-amber-200 border-amber-500 text-amber-950';
+        else b.className = 'ctype-tab py-2 rounded-xl border-2 text-xs font-extrabold bg-white border-[#E4D5BE] text-[#6B5B53]';
+      });
+      const isQ = ctype === 'question';
+      document.getElementById('cq-mc-fields').classList.toggle('hidden', !isQ);
+      document.getElementById('cq-hint-field').classList.toggle('hidden', isQ);
+      document.getElementById('cq-prompt-label').textContent = isQ
+        ? 'Question Prompt (Multiple Choice)'
+        : (ctype === 'speaking' ? 'Speaking Prompt' : 'Challenge Prompt');
+      document.getElementById('cq-prompt').placeholder = isQ
+        ? 'e.g., Translate into English: "Perpustakaan"'
+        : (ctype === 'speaking' ? 'e.g., Tell us about your favorite hobby!' : 'e.g., Name 3 animals that can fly in 10 seconds!');
+    }
+
+    function renderCustomCardsList() {
+      const listEl = document.getElementById('custom-questions-list');
+      if (state.customCards.length === 0) {
+        listEl.innerHTML = `<li class="p-2.5 rounded-xl bg-[#F9F3E8] text-[#786860] font-bold text-center">No custom cards yet. Add your first Question, Speaking, or Challenge card above!</li>`;
+        return;
+      }
+      const badge = {
+        question: '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 font-extrabold text-[10px]">❓ Q</span>',
+        speaking: '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 font-extrabold text-[10px]">💬 S</span>',
+        challenge: '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 font-extrabold text-[10px]">⭐ C</span>'
+      };
+      listEl.innerHTML = state.customCards.map((item, idx) => `
+        <li class="p-2.5 rounded-xl bg-white border border-[#E4D5BE] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-extrabold text-[#362C28] truncate">${badge[item.type] || badge.question} ${escapeHTML(item.q)}</p>
+            <p class="text-[11px] font-bold text-emerald-700 truncate">${
+              item.type === 'question'
+                ? 'Answer: ' + escapeHTML(item.opts[item.ans])
+                : (item.hint ? 'Hint: ' + escapeHTML(item.hint) : 'Open-ended card')
+            }</p>
+          </div>
+          <button type="button" data-del-idx="${idx}" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-extrabold hover:bg-rose-200 shrink-0">Delete</button>
+        </li>
+      `).join('');
+      listEl.querySelectorAll('button[data-del-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.customCards.splice(Number(btn.dataset.delIdx), 1);
+          saveCustomCards();
+          renderCustomCardsList();
+          buildShuffledDeck();
+          refreshControlsUI();
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 11. EVENT LISTENERS & INITIALIZATION
+     * =========================================================================
+     */
+    document.querySelectorAll('.mode-option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedSetupMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-option-btn').forEach(b => {
+          b.className = b.dataset.mode === selectedSetupMode
+            ? 'mode-option-btn btn-toy py-2.5 px-2 rounded-xl border-2 font-extrabold text-xs text-center bg-amber-300 border-amber-600 text-[#362C28] shadow-[0_3px_0_#B45309]'
+            : 'mode-option-btn btn-toy py-2.5 px-2 rounded-xl border-2 font-extrabold text-xs text-center bg-white border-[#E4D5BE] text-[#6B5B53]';
+        });
+        renderSetupPlayerInputs();
+      });
+    });
+
+    document.querySelectorAll('.topic-option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedSetupTopic = btn.dataset.topic;
+        document.querySelectorAll('.topic-option-btn').forEach(b => {
+          const active = b.dataset.topic === selectedSetupTopic;
+          b.className = active
+            ? 'topic-option-btn btn-toy py-2.5 px-3 rounded-xl border-2 font-extrabold text-xs text-left flex items-center justify-between bg-purple-200 border-purple-500 text-purple-950 shadow-[0_3px_0_#7E22CE]'
+            : 'topic-option-btn btn-toy py-2.5 px-3 rounded-xl border-2 font-extrabold text-xs text-left flex items-center justify-between bg-white border-[#E4D5BE] text-[#6B5B53]';
+          b.lastElementChild.textContent = active ? '✓' : '';
+        });
+      });
+    });
+
+    document.querySelectorAll('.ctype-tab').forEach(btn => {
+      btn.addEventListener('click', () => setCustomTypeTab(btn.dataset.ctype));
+    });
+
+    document.getElementById('btn-deck-mix').addEventListener('click', () => {
+      state.customOnly = false; saveCustomCards(); buildShuffledDeck(); refreshControlsUI();
+    });
+    document.getElementById('btn-deck-only').addEventListener('click', () => {
+      state.customOnly = true; saveCustomCards(); buildShuffledDeck(); refreshControlsUI();
+    });
+
+    document.getElementById('btn-start-adventure').addEventListener('click', startNewGameFromSetup);
+    document.getElementById('btn-open-setup').addEventListener('click', () => {
+      document.getElementById('setup-modal').classList.remove('hidden');
+      document.getElementById('setup-modal').classList.add('flex');
+    });
+    document.getElementById('close-setup').addEventListener('click', () => {
+      document.getElementById('setup-modal').classList.add('hidden');
+      document.getElementById('setup-modal').classList.remove('flex');
+    });
+
+    btnRoll.addEventListener('click', handleRollTurn);
+    diceBox.addEventListener('click', handleRollTurn);
+    document.getElementById('btn-play-again').addEventListener('click', startNewGameFromSetup);
+    document.getElementById('btn-win-setup').addEventListener('click', () => {
+      document.getElementById('win-modal').classList.add('hidden');
+      document.getElementById('win-modal').classList.remove('flex');
+      document.getElementById('setup-modal').classList.remove('hidden');
+      document.getElementById('setup-modal').classList.add('flex');
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('sound-icon').textContent = sfx.enabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = sfx.enabled ? 'Sound On' : 'Sound Off';
+      if (sfx.enabled) sfx.step(3);
+    });
+
+    const rulesModal = document.getElementById('rules-modal');
+    document.getElementById('btn-rules').addEventListener('click', () => { rulesModal.classList.remove('hidden'); rulesModal.classList.add('flex'); });
+    document.getElementById('close-rules').addEventListener('click', () => { rulesModal.classList.add('hidden'); rulesModal.classList.remove('flex'); });
+    document.getElementById('btn-got-it').addEventListener('click', () => { rulesModal.classList.add('hidden'); rulesModal.classList.remove('flex'); });
+
+    const customModal = document.getElementById('custom-modal');
+    document.getElementById('btn-custom-q').addEventListener('click', () => {
+      setCustomTypeTab(selectedCustomType);
+      renderCustomCardsList();
+      customModal.classList.remove('hidden');
+      customModal.classList.add('flex');
+    });
+    document.getElementById('close-custom').addEventListener('click', () => {
+      customModal.classList.add('hidden');
+      customModal.classList.remove('flex');
+    });
+
+    document.getElementById('custom-q-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = document.getElementById('cq-prompt').value.trim();
+      if (!q) return;
+
+      if (selectedCustomType === 'question') {
+        const opts = [
+          document.getElementById('cq-opt0').value.trim(),
+          document.getElementById('cq-opt1').value.trim(),
+          document.getElementById('cq-opt2').value.trim(),
+          document.getElementById('cq-opt3').value.trim()
+        ];
+        if (opts.some(o => !o)) { alert('Please fill in all 4 options (A–D) for a Question card.'); return; }
+        const ans = Number(document.getElementById('cq-correct').value);
+        state.customCards.unshift({ type: 'question', q, opts, ans });
+      } else {
+        const hint = document.getElementById('cq-hint').value.trim();
+        state.customCards.unshift({ type: selectedCustomType, q, hint });
+      }
+
+      saveCustomCards();
+      renderCustomCardsList();
+      buildShuffledDeck();
+      refreshControlsUI();
+      e.target.reset();
+      sfx.correct();
+    });
+
+    document.getElementById('btn-clear-custom').addEventListener('click', () => {
+      state.customCards = [];
+      state.customOnly = false;
+      saveCustomCards();
+      renderCustomCardsList();
+      buildShuffledDeck();
+      refreshControlsUI();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const setupOpen = !document.getElementById('setup-modal').classList.contains('hidden');
+      const customOpen = !customModal.classList.contains('hidden');
+      const rulesOpen = !rulesModal.classList.contains('hidden');
+      const challengeOpen = !document.getElementById('challenge-modal').classList.contains('hidden');
+
+      if (challengeOpen && state.activeChallenge && !state.activeChallenge.isBot) {
+        if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
+          e.preventDefault();
+          state.activeChallenge.submitAnswer(Number(e.code.replace('Digit', '')) - 1);
+        }
+        return;
+      }
+
+      if (e.code === 'Space' && !setupOpen && !customOpen && !rulesOpen && !challengeOpen) {
+        e.preventDefault();
+        handleRollTurn();
+      }
+    });
+
+    loadCustomCards();
+    buildBoard();
+    renderSetupPlayerInputs();
+  </script>
+</body>
+</html>
