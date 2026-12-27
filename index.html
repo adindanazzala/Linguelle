@@ -597,6 +597,59 @@
       border-color: var(--gold);
       box-shadow: 0 0 0 3px var(--gold);
     }
+    .sl-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      max-width: 680px;
+      margin: 10px auto;
+    }
+    .sl-tile {
+      min-height: 64px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-paper);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.82rem;
+      position: relative;
+    }
+    .sl-tile.ladder { background: var(--surface-sage); border-color: var(--sage-dark); color: var(--forest); }
+    .sl-tile.snake  { background: var(--coral-soft); border-color: var(--coral); color: #7e2e24; }
+    .sl-tile.finish { background: var(--gold-soft); border-color: var(--gold); color: var(--gold-dark); }
+    .sl-tile.star-q { border-style: dashed; border-color: var(--gold-dark); }
+    .sl-tokens {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+      justify-content: center;
+      min-height: 20px;
+      font-size: 1rem;
+    }
+    .sl-badge {
+      font-size: 0.67rem;
+      font-weight: 800;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .sl-dice {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-white);
+      border: 2px solid var(--forest);
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--forest);
+      box-shadow: 0 3px 0 var(--border);
+    }
 
     /* Modals & Toast */
     .modal-bg {
@@ -880,6 +933,35 @@
     </div>
   </div>
 
+  <!-- ===== CUSTOM CHALLENGE CARDS MODAL (SNAKES & LADDERS / BOARD RACE) ===== -->
+  <div class="modal-bg" id="challengeCardsModal">
+    <div class="modal" style="max-width:540px;">
+      <div class="row between" style="margin-bottom:10px;">
+        <h3 style="margin:0;font-family:var(--font-serif);">🃏 Custom Challenge Cards</h3>
+        <button class="pill" onclick="closeModal('challengeCardsModal')">✖</button>
+      </div>
+      <div class="row between" style="padding:8px 12px;border-radius:12px;background:var(--bg-paper);border:1.5px dashed var(--sage);margin-bottom:10px;">
+        <span class="muted" style="font-size:0.84rem;"><strong>Card Deck Source:</strong></span>
+        <div class="row" style="gap:6px;">
+          <button type="button" class="mini-btn" id="btnDeckMix" onclick="setChallengeDeckMode(false)">🔀 Mix with Meeting Qs</button>
+          <button type="button" class="mini-btn" id="btnDeckCustom" onclick="setChallengeDeckMode(true)">🃏 Custom Cards Only</button>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:10px;align-items:stretch;">
+        <input type="text" id="newChallengeInput" class="field" placeholder="e.g. Say 3 things in your backpack!" style="flex:1;" onkeydown="if(event.key==='Enter')addCustomChallenge();" />
+        <button class="pill forest" onclick="addCustomChallenge()">+ Add</button>
+      </div>
+      <div id="challengeCardsList" style="display:grid;gap:6px;max-height:260px;overflow-y:auto;margin-bottom:12px;"></div>
+      <div class="row between">
+        <button class="mini-btn del" onclick="clearCustomChallenges()">🗑️ Clear Custom</button>
+        <div class="row">
+          <button class="pill sage" onclick="closeModal('challengeCardsModal');openSnakeChallenge();">🎲 Draw Card</button>
+          <button class="pill" onclick="closeModal('challengeCardsModal')">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast">Saved!</div>
 
   <script>
@@ -1091,6 +1173,8 @@
       deletedWheelDefaults: [],
       wheelCleared: false,
       usedWheel: {},
+      customChallenges: [],
+      customChallengesOnly: false,
       customImages: {}
     };
 
@@ -1104,6 +1188,8 @@
         if (!merged.customAudioMeta) merged.customAudioMeta = {};
         if (!merged.customYouTube) merged.customYouTube = {};
         if (!merged.customVocab) merged.customVocab = {};
+        if (!Array.isArray(merged.customChallenges)) merged.customChallenges = [];
+        if (typeof merged.customChallengesOnly !== 'boolean') merged.customChallengesOnly = false;
         if (merged.studioScope !== 'student' && merged.studioScope !== 'level') merged.studioScope = 'level';
         if (typeof merged.hideListenScript !== 'boolean') merged.hideListenScript = false;
         if (typeof merged.shuffleOptions !== 'boolean') merged.shuffleOptions = true;
@@ -2069,6 +2155,9 @@
     /* Local UI States */
     let listenChunk = 0, quizMarks = {}, wheelRot = 0, wheelPrompt = WHEEL_BASE[0], shuffleSeed = 1;
     let gameMode = 'memory', memCards = [], memOpen = [], boardPos = 1, raceWord = '', studioSection = 'students';
+    const SL_LADDERS = { 3: 11, 8: 17, 14: 23, 19: 27 };
+    const SL_SNAKES  = { 13: 4, 22: 12, 26: 16, 29: 18 };
+    let slMode = 'bot', slPos = [1, 1], slTurn = 0, slDice = '🎲', slMsg = 'Tap Roll Dice to start!', slWinner = null;
 
     function renderMain() {
       const main = document.getElementById('mainArea');
@@ -2416,6 +2505,7 @@
         <div class="section-head">
           <h2>🎲 Break Games</h2>
           <div class="row">
+            <button class="pill ${gameMode==='snakes'?'active':''}" onclick="gameMode='snakes';renderMain()">🐍 Snakes &amp; Ladders</button>
             <button class="pill ${gameMode==='memory'?'active':''}" onclick="gameMode='memory';renderMain()">🃏 Memory Match</button>
             <button class="pill ${gameMode==='board'?'active':''}" onclick="gameMode='board';renderMain()">🏁 1–20 Board Race</button>
             <button class="pill ${gameMode==='scramble'?'active':''}" onclick="gameMode='scramble';renderMain()">🔤 Word Scramble</button>
@@ -2434,6 +2524,62 @@
             ${memCards.map((c, idx) => `
               <button class="mem-card ${c.open?'open':''} ${c.matched?'matched':''}" onclick="flipMem(${idx})">${(c.open||c.matched)?c.label:'?'}</button>
             `).join('')}
+          </div>
+        `;
+      } else if (gameMode === 'snakes') {
+        const s = curStu();
+        const p1Name = s ? s.name : 'Student';
+        const p2Name = slMode === 'bot' ? 'Linguelle Bot' : 'Teacher / P2';
+        const rows = [];
+        for (let r = 4; r >= 0; r--) {
+          const rowNums = [];
+          for (let c = 0; c < 6; c++) rowNums.push(r * 6 + c + 1);
+          if (r % 2 === 1) rowNums.reverse();
+          rows.push(...rowNums);
+        }
+        gb.innerHTML = `
+          <div class="sub sage" style="margin-bottom:10px;">
+            <div class="row between">
+              <div class="row">
+                <button class="mini-btn ${slMode==='bot'?'edit':''}" style="${slMode==='bot'?'background:var(--forest);color:#fff;border-color:var(--forest);':''}" onclick="slMode='bot';resetSnakes();">🤖 1P vs Bot</button>
+                <button class="mini-btn ${slMode==='2p'?'edit':''}" style="${slMode==='2p'?'background:var(--forest);color:#fff;border-color:var(--forest);':''}" onclick="slMode='2p';resetSnakes();">👥 2 Players</button>
+                <button class="mini-btn arch" onclick="openSnakeChallenge()">🎯 Quick Q</button>
+                <button class="mini-btn edit" onclick="openChallengeCardsModal()">🃏 Cards (${(state.customChallenges || []).length})</button>
+                <button class="mini-btn" onclick="resetSnakes()">↻ Reset</button>
+              </div>
+              <div class="row">
+                <span class="sl-dice">${slDice}</span>
+                <button class="pill forest" onclick="rollSnakesDice()" ${slWinner !== null ? 'disabled' : ''}>🎲 Roll (${slTurn === 0 ? esc(p1Name) : esc(p2Name)})</button>
+              </div>
+            </div>
+            <div class="row between" style="margin-top:8px;font-size:0.88rem;">
+              <div>
+                <strong>🟢 ${esc(p1Name)}:</strong> ${slPos[0]}/30
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <strong>🟡 ${esc(p2Name)}:</strong> ${slPos[1]}/30
+              </div>
+              <div style="font-weight:700;color:var(--forest);">${esc(slMsg)}</div>
+            </div>
+          </div>
+          <div class="sl-grid">
+            ${rows.map(num => {
+              const up = SL_LADDERS[num];
+              const dn = SL_SNAKES[num];
+              const isStar = !up && !dn && num % 5 === 0 && num < 30;
+              const cls = num === 30 ? 'finish' : (up ? 'ladder' : (dn ? 'snake' : (isStar ? 'star-q' : '')));
+              const badge = num === 30 ? '🏁 FINISH' : (up ? `🪜 ↑ ${up}` : (dn ? `🐍 ↓ ${dn}` : (isStar ? '⭐ Q' : '')));
+              const tok = `${slPos[0]===num ? '🟢' : ''}${slPos[1]===num ? '🟡' : ''}`;
+              return `
+                <div class="sl-tile ${cls}">
+                  <span style="align-self:flex-start;font-size:0.75rem;">${num}</span>
+                  <span class="sl-tokens">${tok}</span>
+                  <span class="sl-badge">${badge}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="muted" style="text-align:center;font-size:0.82rem;margin-top:6px;">
+            🪜 Ladders: 3→11, 8→17, 14→23, 19→27 &nbsp;•&nbsp; 🐍 Snakes: 13→4, 22→12, 26→16, 29→18 &nbsp;•&nbsp; ⭐ Mini Question every 5 spaces
           </div>
         `;
       } else if (gameMode === 'board') {
@@ -2492,6 +2638,148 @@
         } else {
           setTimeout(() => { memCards[a].open = memCards[b].open = false; memOpen = []; renderMain(); }, 650);
         }
+      }
+    }
+    function resetSnakes() {
+      slPos = [1, 1];
+      slTurn = 0;
+      slDice = '🎲';
+      slWinner = null;
+      slMsg = 'Tap Roll Dice to start!';
+      renderMain();
+    }
+    function openChallengeCardsModal() {
+      renderChallengeCardsList();
+      openModal('challengeCardsModal');
+    }
+    function setChallengeDeckMode(onlyCustom) {
+      state.customChallengesOnly = !!onlyCustom;
+      saveState();
+      renderChallengeCardsList();
+      toast(onlyCustom ? 'Using Custom Cards only!' : 'Mixing Custom Cards with meeting Qs.');
+    }
+    function renderChallengeCardsList() {
+      const listEl = document.getElementById('challengeCardsList');
+      const btnMix = document.getElementById('btnDeckMix');
+      const btnCus = document.getElementById('btnDeckCustom');
+      if (btnMix) btnMix.style.cssText = !state.customChallengesOnly ? 'background:var(--forest);color:#fff;border-color:var(--forest);' : '';
+      if (btnCus) btnCus.style.cssText = state.customChallengesOnly ? 'background:var(--gold);color:#fff;border-color:var(--gold-dark);' : '';
+      if (!listEl) return;
+      const cards = state.customChallenges || [];
+      if (!cards.length) {
+        listEl.innerHTML = `<div class="muted" style="text-align:center;padding:12px;border:1.5px dashed var(--border);border-radius:12px;">No custom challenge cards yet. Add your own above!</div>`;
+        return;
+      }
+      listEl.innerHTML = cards.map((c, idx) => `
+        <div class="row between" style="padding:7px 10px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg-paper);gap:8px;">
+          <input type="text" class="field" style="min-height:34px;padding:4px 8px;flex:1;" value="${esc(c.text)}" onchange="updateCustomChallenge(${idx}, this.value)" />
+          <button class="mini-btn del" onclick="deleteCustomChallenge(${idx})">🗑️</button>
+        </div>
+      `).join('');
+    }
+    function addCustomChallenge() {
+      const inp = document.getElementById('newChallengeInput');
+      const text = (inp && inp.value || '').trim();
+      if (!text) { toast('Please type a challenge card first.'); return; }
+      if (!Array.isArray(state.customChallenges)) state.customChallenges = [];
+      state.customChallenges.push({ id: 'cc_' + Date.now(), text });
+      inp.value = '';
+      saveState();
+      renderChallengeCardsList();
+      renderMain();
+      toast('Challenge card added!');
+    }
+    function updateCustomChallenge(idx, val) {
+      const text = (val || '').trim();
+      if (!text || !state.customChallenges || !state.customChallenges[idx]) return;
+      state.customChallenges[idx].text = text;
+      saveState();
+    }
+    function deleteCustomChallenge(idx) {
+      if (!state.customChallenges) return;
+      state.customChallenges.splice(idx, 1);
+      saveState();
+      renderChallengeCardsList();
+      renderMain();
+      toast('Challenge card removed.');
+    }
+    function clearCustomChallenges() {
+      if (!state.customChallenges || !state.customChallenges.length) return;
+      state.customChallenges = [];
+      state.customChallengesOnly = false;
+      saveState();
+      renderChallengeCardsList();
+      renderMain();
+      toast('Cleared custom challenge cards.');
+    }
+    function openSnakeChallenge() {
+      const custom = (state.customChallenges || []).map(c => c.text).filter(Boolean);
+      let pool = [];
+      if (state.customChallengesOnly && custom.length) {
+        pool = custom;
+      } else {
+        const m = curMeeting();
+        pool = [...custom];
+        (m.listenQs || []).forEach(q => pool.push(q.q));
+        (m.readQs || []).forEach(q => pool.push(q.q));
+        (m.gramQs || []).forEach(q => pool.push(q.q));
+        (m.vocab || []).forEach(v => pool.push(`Use the word "${v.w}" (${v.e}) in a full sentence!`));
+        getWheelPrompts().forEach(w => pool.push(w.text));
+      }
+      const pick = pool.length
+        ? pool[Math.floor(Math.random() * pool.length)]
+        : BOARD_CHALLENGES[Math.floor(Math.random() * BOARD_CHALLENGES.length)];
+      document.getElementById('boardChallengeText').textContent = pick;
+      openModal('boardModal');
+    }
+    function rollSnakesDice() {
+      if (slWinner !== null) return;
+      const s = curStu();
+      const pName = slTurn === 0 ? (s ? s.name : 'Student') : (slMode === 'bot' ? 'Linguelle Bot' : 'Teacher / P2');
+      const roll = Math.floor(Math.random() * 6) + 1;
+      const faces = ['', '1', '2', '3', '4', '5', '6'];
+      slDice = faces[roll];
+      let next = slPos[slTurn] + roll;
+      if (next > 30) next = 30;
+      let msg = `${pName} rolled ${roll} → ${next}`;
+      let askChallenge = false;
+
+      if (SL_LADDERS[next]) {
+        const dest = SL_LADDERS[next];
+        msg += ` 🪜 Ladder up to ${dest}!`;
+        next = dest;
+        askChallenge = true;
+      } else if (SL_SNAKES[next]) {
+        const dest = SL_SNAKES[next];
+        msg += ` 🐍 Snake down to ${dest}!`;
+        next = dest;
+        askChallenge = true;
+      } else if (next % 5 === 0 && next < 30) {
+        askChallenge = true;
+      }
+
+      slPos[slTurn] = next;
+      slMsg = msg;
+
+      if (next === 30) {
+        slWinner = slTurn;
+        slMsg = `🎉 ${pName} wins! (+2 Stars)`;
+        if (slTurn === 0) addStars(2);
+        toast(`${pName} wins Snakes & Ladders! 🎉`);
+        renderMain();
+        return;
+      }
+
+      if (askChallenge && slTurn === 0) {
+        openSnakeChallenge();
+      }
+      slTurn = slTurn === 0 ? 1 : 0;
+      renderMain();
+
+      if (slMode === 'bot' && slTurn === 1 && slWinner === null) {
+        setTimeout(() => {
+          if (gameMode === 'snakes' && slTurn === 1 && slWinner === null) rollSnakesDice();
+        }, 900);
       }
     }
     function rollBoardDice() {
@@ -2708,11 +2996,37 @@
           </div>
         `;
       } else {
+        const cntStu = (state.students || []).length;
+        const cntRead = (state.customStories || []).length;
+        const cntListen = (state.customListenStories || []).length;
+        const cntYt = Object.keys(state.customYouTube || {}).length;
+        const cntQ = (state.customListening || []).length + (state.customReading || []).length + (state.customGrammar || []).length;
+        const cntVocab = Object.keys(state.customVocab || {}).length;
+        const cntWheel = (state.customWheel || []).length;
+        const cntCards = (state.customChallenges || []).length;
+        const cntImg = Object.keys(state.customImages || {}).length;
         sb.innerHTML = `
           <div class="sub" style="display:grid;gap:10px;">
-            <strong>Backup &amp; Restore Data (JSON)</strong>
+            <strong>Full Backup &amp; Restore (JSON)</strong>
+            <p class="muted" style="margin:0;font-size:0.88rem;">
+              Exporting saves <strong>everything</strong> in one file: student progress, stars, logs, writing drafts, custom reading &amp; listening stories, scripts, YouTube links, vocab edits, custom Q&amp;As, wheel prompts, and uploaded pictures.
+            </p>
+            <div class="row" style="gap:6px;font-size:0.82rem;">
+              <span class="status-badge active">👥 ${cntStu} Students</span>
+              <span class="status-badge active">📖 ${cntRead} Reading Stories</span>
+              <span class="status-badge active">🎧 ${cntListen} Scripts</span>
+              <span class="status-badge active">🎬 ${cntYt} YouTube Links</span>
+              <span class="status-badge active">❓ ${cntQ} Custom Qs</span>
+              <span class="status-badge active">📚 ${cntVocab} Vocab Sets</span>
+              <span class="status-badge active">🎡 ${cntWheel} Wheel Prompts</span>
+              <span class="status-badge active">🃏 ${cntCards} Challenge Cards</span>
+              <span class="status-badge active">🖼️ ${cntImg} Pictures</span>
+            </div>
+            <div class="muted" style="font-size:0.8rem;">
+              Note: Raw MP3 audio files are stored separately in browser IndexedDB (not inside the JSON file), so keep your original MP3 files in a folder.
+            </div>
             <div class="row">
-              <button class="pill forest" onclick="exportBackup()">⬇ Export JSON Backup</button>
+              <button class="pill forest" onclick="exportBackup()">⬇ Export Full JSON Backup</button>
               <label class="pill gold" style="cursor:pointer;">⬆ Import JSON Backup<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" /></label>
             </div>
           </div>
@@ -2767,7 +3081,12 @@
         try {
           const data = JSON.parse(r.result);
           if (data && Array.isArray(data.students)) {
-            state = data; saveState(); syncHeader(); renderMain(); toast('Backup restored!');
+            state = Object.assign(JSON.parse(JSON.stringify(defaultState)), data);
+            if (!state.customAudioMeta) state.customAudioMeta = {};
+            if (!state.customYouTube) state.customYouTube = {};
+            if (!state.customVocab) state.customVocab = {};
+            if (!Array.isArray(state.customChallenges)) state.customChallenges = [];
+            saveState(); syncHeader(); renderMain(); toast('Full backup restored!');
           } else toast('Invalid backup file.');
         } catch (e) { toast('Could not read JSON file.'); }
       };
