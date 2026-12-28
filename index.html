@@ -1511,6 +1511,7 @@
       usedWheel: {},
       customChallenges: [],
       customChallengesOnly: false,
+      customGrammarFocus: {},
       customImages: {}
     };
 
@@ -1524,6 +1525,7 @@
         if (!merged.customAudioMeta) merged.customAudioMeta = {};
         if (!merged.customYouTube) merged.customYouTube = {};
         if (!merged.customVocab) merged.customVocab = {};
+        if (!merged.customGrammarFocus || typeof merged.customGrammarFocus !== 'object') merged.customGrammarFocus = {};
         if (!Array.isArray(merged.customChallenges)) merged.customChallenges = [];
         if (typeof merged.customChallengesOnly !== 'boolean') merged.customChallengesOnly = false;
         if (merged.studioScope !== 'student' && merged.studioScope !== 'level') merged.studioScope = 'level';
@@ -1696,7 +1698,11 @@
     function getMeetingData(lvl, num, stuId = '') {
       const n = Math.max(1, Math.min(100, Number(num) || 1));
       const t = THEMES[(n - 1) % THEMES.length];
-      const gIdx = (n - 1) % GRAMMAR_GUIDES.length;
+      const gfKey = `${lvl}_m${n}`;
+      const gfSaved = state.customGrammarFocus && state.customGrammarFocus[gfKey];
+      const gIdx = (gfSaved !== undefined && Number.isInteger(Number(gfSaved)) && GRAMMAR_GUIDES[Number(gfSaved)])
+        ? Number(gfSaved)
+        : (n - 1) % GRAMMAR_GUIDES.length;
       const rKey = sectionKey('read', lvl, n);
       const rStuKey = stuId ? sectionKey('read', lvl, n, stuId) : '';
       const lKey = sectionKey('listen', lvl, n);
@@ -2810,12 +2816,30 @@
       saveState();
     }
 
+    function setMeetingGrammar(gIdx) {
+      const s = curStu(), lvl = s.currentLevel || 'A1', p = curProg(s, lvl);
+      const num = p.meeting || 1;
+      const idx = Number(gIdx);
+      if (!GRAMMAR_GUIDES[idx]) return;
+      if (!state.customGrammarFocus || typeof state.customGrammarFocus !== 'object') state.customGrammarFocus = {};
+      state.customGrammarFocus[`${lvl}_m${num}`] = idx;
+      saveState();
+      syncHeader();
+      renderMain();
+      toast(`Grammar set to: ${GRAMMAR_GUIDES[idx].name}`);
+    }
+
     function renderGrammar(main, m) {
       const g = GRAMMAR_GUIDES[m.gIdx];
       main.innerHTML = `
         <div class="section-head">
           <h2>🧩 Grammar — ${g.name}</h2>
-          <button class="pill sage" onclick="speak('${g.name}. ${g.tip}')">🔊 Read Tip</button>
+          <div class="row">
+            <select class="field" style="width:auto;min-height:38px;padding:6px 12px;font-weight:700;color:var(--forest);background:var(--gold-soft);border-color:var(--gold);" onchange="setMeetingGrammar(this.value)" title="Choose grammar for this meeting">
+              ${GRAMMAR_GUIDES.map((guide, i) => `<option value="${i}" ${i===m.gIdx?'selected':''}>${esc(guide.name)}</option>`).join('')}
+            </select>
+            <button class="pill sage" onclick="speak('${g.name}. ${g.tip}')">🔊 Read Tip</button>
+          </div>
         </div>
         <div class="sub gold">
           <strong>Formula &amp; Quick Tip:</strong> ${g.tip}
@@ -3775,6 +3799,7 @@
             if (!state.customAudioMeta) state.customAudioMeta = {};
             if (!state.customYouTube) state.customYouTube = {};
             if (!state.customVocab) state.customVocab = {};
+            if (!state.customGrammarFocus || typeof state.customGrammarFocus !== 'object') state.customGrammarFocus = {};
             if (!Array.isArray(state.customChallenges)) state.customChallenges = [];
             saveState(); syncHeader(); renderMain(); toast('Full backup restored!');
           } else toast('Invalid backup file.');
